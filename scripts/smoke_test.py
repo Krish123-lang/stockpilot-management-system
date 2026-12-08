@@ -90,6 +90,21 @@ def main():
 
     status, body = call(
         "POST",
+        "/api/v1/suppliers",
+        {
+            "name": "Acme Supplies",
+            "code": "ACME",
+            "email": "sales@acme.test",
+            "payment_terms_days": "30",
+            "lead_time_days": "7",
+        },
+        token,
+        org,
+    )
+    print("supplier:", status)
+
+    status, body = call(
+        "POST",
         "/api/v1/inventory/receipts",
         {
             "variant": variant,

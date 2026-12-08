@@ -2,7 +2,14 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { catalogService } from "../services/catalog";
 import { inventoryService } from "../services/inventory";
-import { getOrganizations, login, type LoginPayload } from "../services/auth";
+import { supplierService } from "../services/suppliers";
+import {
+  getOrganizations,
+  login,
+  refreshAccessToken,
+  type LoginPayload,
+} from "../services/auth";
+import { setSessionReady } from "../lib/session";
 import { apiClient, setActiveOrganization } from "../lib/apiClient";
 
 export function useProducts(search: string) {
@@ -44,7 +51,21 @@ export function useLogin() {
       if (organizations.length > 0) {
         setActiveOrganization(organizations[0].id);
       }
+      setSessionReady(true);
     },
+  });
+}
+
+export function useSessionRestore() {
+  return useMutation({
+    mutationFn: async () => {
+      await refreshAccessToken();
+      const organizations = await getOrganizations();
+      if (organizations.length > 0) {
+        setActiveOrganization(organizations[0].id);
+      }
+    },
+    onSettled: () => setSessionReady(true),
   });
 }
 
@@ -104,5 +125,17 @@ export function useInventoryMovements() {
   return useQuery({
     queryKey: ["inventory-movements"],
     queryFn: inventoryService.movements,
+  });
+}
+
+export function useSuppliers() {
+  return useQuery({ queryKey: ["suppliers"], queryFn: supplierService.list });
+}
+
+export function useCreateSupplier() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: supplierService.create,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["suppliers"] }),
   });
 }

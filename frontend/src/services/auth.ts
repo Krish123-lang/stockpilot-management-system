@@ -18,6 +18,12 @@ export async function login(payload: LoginPayload): Promise<LoginResponse> {
   return data;
 }
 
+export async function refreshAccessToken(): Promise<string> {
+  const { data } = await apiClient.post<{ access: string }>("/api/v1/auth/refresh");
+  setAccessToken(data.access);
+  return data.access;
+}
+
 export async function getOrganizations(): Promise<Organization[]> {
   const { data } = await apiClient.get<Organization[]>("/api/v1/organizations");
   return data;
