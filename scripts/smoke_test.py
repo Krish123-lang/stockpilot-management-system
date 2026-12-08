@@ -3,6 +3,7 @@
 Run: python scripts/smoke_test.py
 """
 import json
+import time
 import urllib.error
 import urllib.request
 
@@ -36,13 +37,24 @@ def main():
     print("login:", status)
     token = body["access"]
 
-    status, body = call("POST", "/api/v1/organizations", {"name": "Demo Org"}, token)
-    print("organization:", status)
-    org = body["id"]
+    status, body = call("GET", "/api/v1/organizations", token=token)
+    if body:
+        org = body[0]["id"]
+        print("organization: existing", org)
+    else:
+        status, body = call("POST", "/api/v1/organizations", {"name": "Demo Org"}, token)
+        print("organization:", status)
+        org = body["id"]
 
-    status, body = call("POST", "/api/v1/categories", {"name": "Electronics", "code": "ELEC"}, token, org)
-    print("category:", status)
-    category = body["id"]
+    status, body = call("GET", "/api/v1/categories", token=token, org=org)
+    existing_category = next((c for c in body.get("results", []) if c["code"] == "ELEC"), None)
+    if existing_category:
+        category = existing_category["id"]
+        print("category: existing")
+    else:
+        status, body = call("POST", "/api/v1/categories", {"name": "Electronics", "code": "ELEC"}, token, org)
+        print("category:", status)
+        category = body["id"]
 
     status, body = call(
         "POST",
@@ -56,15 +68,62 @@ def main():
         org,
     )
     print("product:", status, [variant["sku"] for variant in body.get("variants", [])])
+    variant = body["variants"][0]["id"]
+
+    status, body = call("GET", "/api/v1/warehouses", token=token, org=org)
+    existing_warehouse = next((w for w in body.get("results", []) if w["code"] == "MAIN"), None)
+    if existing_warehouse:
+        print("warehouse: existing")
+        warehouse = existing_warehouse["id"]
+        location = existing_warehouse["locations"][0]["id"]
+    else:
+        status, body = call(
+            "POST",
+            "/api/v1/warehouses",
+            {"name": "Main", "code": "MAIN", "city": "Lagos"},
+            token,
+            org,
+        )
+        print("warehouse:", status, "locations:", len(body.get("locations", [])))
+        warehouse = body["id"]
+        location = body["locations"][0]["id"]
 
     status, body = call(
         "POST",
-        "/api/v1/warehouses",
-        {"name": "Main", "code": "MAIN", "city": "Lagos"},
+        "/api/v1/inventory/receipts",
+        {
+            "variant": variant,
+            "warehouse": warehouse,
+            "location": location,
+            "quantity": "25",
+            "unit_cost": "500.00",
+            "idempotency_key": f"smoke-receipt-{int(time.time())}",
+        },
         token,
         org,
     )
-    print("warehouse:", status, "locations:", len(body.get("locations", [])))
+    print("receipt:", status)
+
+    status, body = call(
+        "POST",
+        "/api/v1/inventory/issues",
+        {
+            "variant": variant,
+            "warehouse": warehouse,
+            "location": location,
+            "quantity": "5",
+        },
+        token,
+        org,
+    )
+    print("issue:", status)
+
+    status, body = call("GET", "/api/v1/inventory", token=token, org=org)
+    balance = body["results"][0]
+    print("balance:", status, "on_hand:", balance["on_hand"], "available:", balance["available"])
+
+    status, body = call("GET", "/api/v1/inventory/movements", token=token, org=org)
+    print("movements:", status, "count:", body["count"])
 
     status, body = call("GET", "/api/v1/products", token=token, org=org)
     print("product list:", status, "count:", body.get("count"))

@@ -1,8 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { catalogService } from "../services/catalog";
+import { inventoryService } from "../services/inventory";
 import { getOrganizations, login, type LoginPayload } from "../services/auth";
-import { setActiveOrganization } from "../lib/apiClient";
+import { apiClient, setActiveOrganization } from "../lib/apiClient";
 
 export function useProducts(search: string) {
   return useQuery({
@@ -49,4 +50,59 @@ export function useLogin() {
 
 export function useOrganizations() {
   return useQuery({ queryKey: ["organizations"], queryFn: getOrganizations });
+}
+
+export function useVariants() {
+  return useQuery({
+    queryKey: ["variants"],
+    queryFn: async () => {
+      const { data } = await apiClient.get<{
+        results: { id: string; name: string; sku: string }[];
+      }>("/api/v1/product-variants");
+      return data.results;
+    },
+  });
+}
+
+function invalidateInventory(queryClient: ReturnType<typeof useQueryClient>) {
+  void queryClient.invalidateQueries({ queryKey: ["inventory"] });
+  void queryClient.invalidateQueries({ queryKey: ["inventory-movements"] });
+}
+
+export function useReceiveStock() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: inventoryService.receive,
+    onSuccess: () => invalidateInventory(queryClient),
+  });
+}
+
+export function useAdjustStock() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: inventoryService.adjust,
+    onSuccess: () => invalidateInventory(queryClient),
+  });
+}
+
+export function useTransferStock() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: inventoryService.transfer,
+    onSuccess: () => invalidateInventory(queryClient),
+  });
+}
+
+export function useInventoryBalances() {
+  return useQuery({
+    queryKey: ["inventory"],
+    queryFn: inventoryService.balances,
+  });
+}
+
+export function useInventoryMovements() {
+  return useQuery({
+    queryKey: ["inventory-movements"],
+    queryFn: inventoryService.movements,
+  });
 }
