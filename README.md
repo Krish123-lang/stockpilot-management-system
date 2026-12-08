@@ -36,8 +36,11 @@ docker compose up --build
 - API: http://localhost:8000/api/v1/
 - Swagger: http://localhost:8000/api/v1/schema/swagger-ui/
 - Frontend: http://localhost:5173
-- Django admin: http://localhost:5173/admin/ (static files are served from the shared `staticfiles` volume)
-- API root: http://localhost:8000/api/v1/ (JSON directory of endpoints, not a 404)
+- Django admin: http://localhost:8000/admin/ (or http://localhost:5173/admin/ via Docker Nginx, or http://localhost:5174/admin/ via the Vite proxy)
+- API root: http://localhost:8000/api/v1/ — a plain JSON directory of endpoints, not a styled page. Use Swagger UI / ReDoc for the interactive UI:
+  - http://localhost:8000/api/v1/schema/swagger-ui/
+  - http://localhost:8000/api/v1/schema/redoc/
+  Swagger/ReDoc assets are served locally by `drf-spectacular-sidecar`, so no CDN is required.
 - Health: http://localhost:8000/health/live and /health/ready
 
 ## Demo credentials
