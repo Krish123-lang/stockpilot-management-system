@@ -22,7 +22,7 @@ export function LoginPage() {
   } = useForm<FormValues>({ resolver: zodResolver(schema) });
 
   return (
-    <div className="mx-auto mt-20 max-w-sm rounded border border-slate-200 p-6 dark:border-slate-800">
+    <div className="mx-auto mt-20 max-w-sm rounded border border-stone-200 p-6">
       <h1 className="text-xl font-semibold">Sign in</h1>
       <form
         className="mt-4 space-y-3"
@@ -35,7 +35,7 @@ export function LoginPage() {
           <input
             id="email"
             type="email"
-            className="mt-1 w-full rounded border border-slate-300 p-2 dark:border-slate-700 dark:bg-slate-900"
+            className="mt-1 w-full rounded border border-stone-300 p-2"
             {...register("email")}
           />
           {errors.email && <p className="text-sm text-red-600">{errors.email.message}</p>}
@@ -45,7 +45,7 @@ export function LoginPage() {
           <input
             id="password"
             type="password"
-            className="mt-1 w-full rounded border border-slate-300 p-2 dark:border-slate-700 dark:bg-slate-900"
+            className="mt-1 w-full rounded border border-stone-300 p-2"
             {...register("password")}
           />
           {errors.password && (
@@ -58,7 +58,7 @@ export function LoginPage() {
         <button
           type="submit"
           disabled={isSubmitting}
-          className="w-full rounded bg-slate-900 px-3 py-2 text-white disabled:opacity-50 dark:bg-slate-100 dark:text-slate-900"
+          className="w-full rounded bg-stone-900 px-3 py-2 text-white disabled:opacity-50"
         >
           {isSubmitting ? "Signing in…" : "Sign in"}
         </button>
@@ -66,3 +66,5 @@ export function LoginPage() {
     </div>
   );
 }
+
+

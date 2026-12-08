@@ -1,5 +1,7 @@
 import logging
 
+from django.core.exceptions import ValidationError as DjangoValidationError
+from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 from rest_framework.views import exception_handler
 
@@ -9,7 +11,9 @@ logger = logging.getLogger(__name__)
 
 
 def api_exception_handler(exc, context):
-    """Return a consistent error envelope for every DRF error."""
+    """Return a consistent error envelope for every DRF/Django error."""
+    if isinstance(exc, DjangoValidationError):
+        exc = ValidationError(exc.messages)
     response = exception_handler(exc, context)
     request = context.get("request")
 

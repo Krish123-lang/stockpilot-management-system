@@ -8,8 +8,9 @@ import { queryClient } from "./lib/queryClient";
 import { DashboardPage } from "./pages/DashboardPage";
 import { InventoryPage } from "./pages/InventoryPage";
 import { LoginPage } from "./pages/LoginPage";
-import { PlaceholderPage } from "./pages/PlaceholderPage";
 import { ProductsPage } from "./pages/ProductsPage";
+import { PurchaseOrdersPage } from "./pages/PurchaseOrdersPage";
+import { RequisitionsPage } from "./pages/RequisitionsPage";
 import { SuppliersPage } from "./pages/SuppliersPage";
 import { WarehousesPage } from "./pages/WarehousesPage";
 
@@ -27,7 +28,8 @@ export default function App() {
               <Route path="warehouses" element={<WarehousesPage />} />
               <Route path="inventory" element={<InventoryPage />} />
               <Route path="suppliers" element={<SuppliersPage />} />
-              <Route path="purchase-orders" element={<PlaceholderPage title="Purchase Orders" phase="Phase 7" />} />
+              <Route path="purchase-orders" element={<PurchaseOrdersPage />} />
+              <Route path="requisitions" element={<RequisitionsPage />} />
             </Route>
           </Route>
         </Routes>
@@ -35,3 +37,5 @@ export default function App() {
     </QueryClientProvider>
   );
 }
+
+

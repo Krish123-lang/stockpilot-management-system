@@ -10,6 +10,7 @@ const navigation = [
   { to: "/warehouses", label: "Warehouses" },
   { to: "/inventory", label: "Inventory" },
   { to: "/suppliers", label: "Suppliers" },
+  { to: "/requisitions", label: "Requisitions" },
   { to: "/purchase-orders", label: "Purchase Orders" },
 ];
 
@@ -19,13 +20,13 @@ export function Layout() {
 
   return (
     <div className="min-h-screen">
-      <header className="border-b border-slate-200 dark:border-slate-800">
+      <header className="border-b border-stone-200">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3">
           <div className="flex items-center gap-8">
             <Link to="/" className="font-semibold tracking-tight">StockPilot</Link>
             <nav className="hidden gap-4 text-sm md:flex">
               {navigation.map((item) => (
-                <Link key={item.to} to={item.to} className="text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white">
+                <Link key={item.to} to={item.to} className="text-stone-600 hover:text-stone-900">
                   {item.label}
                 </Link>
               ))}
@@ -33,7 +34,7 @@ export function Layout() {
           </div>
           <select
             aria-label="Active organization"
-            className="rounded border border-slate-300 px-2 py-1 text-sm dark:border-slate-700 dark:bg-slate-900"
+            className="rounded border border-stone-300 px-2 py-1 text-sm"
             onChange={(event) => {
               setActiveOrganization(event.target.value || null);
               void queryClient.invalidateQueries();
@@ -55,3 +56,5 @@ export function Layout() {
     </div>
   );
 }
+
+

@@ -39,18 +39,18 @@ export function ProductsPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-semibold">Products</h1>
-          <p className="text-sm text-slate-500">Catalogue with independent variant SKUs.</p>
+          <p className="text-sm text-stone-500">Catalogue with independent variant SKUs.</p>
         </div>
         <input
           value={search}
           onChange={(event) => setSearch(event.target.value)}
           placeholder="Search products or SKU…"
-          className="rounded border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"
+          className="input-field"
         />
       </div>
 
       <form
-        className="grid gap-3 rounded border border-slate-200 p-4 md:grid-cols-5 dark:border-slate-800"
+        className="grid gap-3 rounded border border-stone-200 p-4 md:grid-cols-5"
         onSubmit={handleSubmit((values) => {
           createProduct.mutate(
             {
@@ -70,16 +70,16 @@ export function ProductsPage() {
           );
         })}
       >
-        <input placeholder="Product name" {...register("name")} className="rounded border p-2 text-sm dark:bg-slate-900" />
-        <select {...register("category")} className="rounded border p-2 text-sm dark:bg-slate-900">
+        <input placeholder="Product name" {...register("name")} className="input-field" />
+        <select {...register("category")} className="input-field">
           <option value="">Category…</option>
           {categories.data?.results.map((category) => (
             <option key={category.id} value={category.id}>{category.name}</option>
           ))}
         </select>
-        <input placeholder="Variant" {...register("variantName")} className="rounded border p-2 text-sm dark:bg-slate-900" />
-        <input placeholder="Cost" {...register("costPrice")} className="rounded border p-2 text-sm dark:bg-slate-900" />
-        <button type="submit" disabled={isSubmitting} className="rounded bg-slate-900 px-3 py-2 text-sm text-white disabled:opacity-50 dark:bg-slate-100 dark:text-slate-900">
+        <input placeholder="Variant" {...register("variantName")} className="input-field" />
+        <input placeholder="Cost" {...register("costPrice")} className="input-field" />
+        <button type="submit" disabled={isSubmitting} className="rounded btn-primary">
           Add product
         </button>
         {(errors.name || errors.category || errors.variantName || errors.costPrice || errors.sellingPrice) && (
@@ -91,18 +91,18 @@ export function ProductsPage() {
       {products.isPending && <p>Loading products…</p>}
       {products.isError && <p className="text-red-600">Could not load products.</p>}
       {products.isSuccess && products.data.results.length === 0 && (
-        <p className="text-slate-500">No products yet. Create one above.</p>
+        <p className="text-stone-500">No products yet. Create one above.</p>
       )}
       <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
         {products.data?.results.map((product) => (
-          <article key={product.id} className="rounded border border-slate-200 p-4 dark:border-slate-800">
+          <article key={product.id} className="rounded border border-stone-200 p-4">
             <h2 className="font-medium">{product.name}</h2>
-            <p className="text-xs text-slate-500">{product.status}</p>
+            <p className="text-xs text-stone-500">{product.status}</p>
             <ul className="mt-2 space-y-1 text-sm">
               {product.variants.map((variant) => (
                 <li key={variant.id} className="flex justify-between">
                   <span>{variant.name}</span>
-                  <code className="text-xs text-slate-500">{variant.sku}</code>
+                  <code className="text-xs text-stone-500">{variant.sku}</code>
                 </li>
               ))}
             </ul>
@@ -112,3 +112,5 @@ export function ProductsPage() {
     </section>
   );
 }
+
+

@@ -88,20 +88,27 @@ def main():
         warehouse = body["id"]
         location = body["locations"][0]["id"]
 
-    status, body = call(
-        "POST",
-        "/api/v1/suppliers",
-        {
-            "name": "Acme Supplies",
-            "code": "ACME",
-            "email": "sales@acme.test",
-            "payment_terms_days": "30",
-            "lead_time_days": "7",
-        },
-        token,
-        org,
-    )
-    print("supplier:", status)
+    status, body = call("GET", "/api/v1/suppliers", token=token, org=org)
+    existing_supplier = next((s for s in body.get("results", []) if s["code"] == "ACME"), None)
+    if existing_supplier:
+        print("supplier: existing")
+        supplier = existing_supplier["id"]
+    else:
+        status, body = call(
+            "POST",
+            "/api/v1/suppliers",
+            {
+                "name": "Acme Supplies",
+                "code": "ACME",
+                "email": "sales@acme.test",
+                "payment_terms_days": "30",
+                "lead_time_days": "7",
+            },
+            token,
+            org,
+        )
+        print("supplier:", status)
+        supplier = body["id"]
 
     status, body = call(
         "POST",
@@ -139,6 +146,57 @@ def main():
 
     status, body = call("GET", "/api/v1/inventory/movements", token=token, org=org)
     print("movements:", status, "count:", body["count"])
+
+    status, body = call(
+        "POST",
+        "/api/v1/requisitions",
+        {
+            "warehouse": warehouse,
+            "justification": "Smoke restock",
+            "items": [{"variant": variant, "quantity": "5"}],
+        },
+        token,
+        org,
+    )
+    print("requisition:", status)
+    requisition = body["id"]
+
+    status, body = call(
+        "POST",
+        f"/api/v1/requisitions/{requisition}/submit",
+        token=token,
+        org=org,
+    )
+    print("requisition submit:", status)
+
+    status, body = call(
+        "POST",
+        "/api/v1/purchase-orders",
+        {
+            "supplier": supplier,
+            "warehouse": warehouse,
+            "order_date": "2026-12-08",
+            "items": [
+                {
+                    "variant": variant,
+                    "ordered_quantity": "10",
+                    "unit_cost": "500.00",
+                }
+            ],
+        },
+        token,
+        org,
+    )
+    print("purchase order:", status)
+    order = body["id"]
+
+    status, body = call(
+        "POST",
+        f"/api/v1/purchase-orders/{order}/submit",
+        token=token,
+        org=org,
+    )
+    print("purchase order submit:", status)
 
     status, body = call("GET", "/api/v1/products", token=token, org=org)
     print("product list:", status, "count:", body.get("count"))

@@ -1250,6 +1250,278 @@ paths:
       responses:
         '200':
           description: No response body
+  /api/v1/purchase-orders:
+    get:
+      operationId: purchase_orders_list
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - name: X-Organization-Id
+        in: header
+        required: false
+        description: Active organization UUID, validated against the user's memberships.
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - purchase-orders
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPurchaseOrderList'
+          description: ''
+    post:
+      operationId: purchase_orders_create
+      tags:
+      - purchase-orders
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PurchaseOrderCreate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PurchaseOrderCreate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PurchaseOrderCreate'
+        required: true
+      security:
+      - bearerAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurchaseOrderCreate'
+          description: ''
+      parameters:
+      - name: X-Organization-Id
+        in: header
+        required: false
+        description: Active organization UUID, validated against the user's memberships.
+        schema:
+          type: string
+          format: uuid
+  /api/v1/purchase-orders/{id}:
+    get:
+      operationId: purchase_orders_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - name: X-Organization-Id
+        in: header
+        required: false
+        description: Active organization UUID, validated against the user's memberships.
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - purchase-orders
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurchaseOrder'
+          description: ''
+  /api/v1/purchase-orders/{id}/{action}:
+    post:
+      operationId: purchase_order_action
+      parameters:
+      - in: path
+        name: action
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - name: X-Organization-Id
+        in: header
+        required: false
+        description: Active organization UUID, validated against the user's memberships.
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - purchase-orders
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/requisitions:
+    get:
+      operationId: requisitions_list
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - name: X-Organization-Id
+        in: header
+        required: false
+        description: Active organization UUID, validated against the user's memberships.
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - requisitions
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedRequisitionList'
+          description: ''
+    post:
+      operationId: requisitions_create
+      tags:
+      - requisitions
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RequisitionCreate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RequisitionCreate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RequisitionCreate'
+        required: true
+      security:
+      - bearerAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RequisitionCreate'
+          description: ''
+      parameters:
+      - name: X-Organization-Id
+        in: header
+        required: false
+        description: Active organization UUID, validated against the user's memberships.
+        schema:
+          type: string
+          format: uuid
+  /api/v1/requisitions/{id}:
+    get:
+      operationId: requisitions_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - name: X-Organization-Id
+        in: header
+        required: false
+        description: Active organization UUID, validated against the user's memberships.
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - requisitions
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Requisition'
+          description: ''
+  /api/v1/requisitions/{id}/{action}:
+    post:
+      operationId: requisition_action
+      parameters:
+      - in: path
+        name: action
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - name: X-Organization-Id
+        in: header
+        required: false
+        description: Active organization UUID, validated against the user's memberships.
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - requisitions
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: No response body
   /api/v1/roles:
     get:
       operationId: roles_retrieve
@@ -1989,6 +2261,94 @@ components:
       - id
       - name
       - slug
+    POItem:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        variant:
+          type: string
+          format: uuid
+          readOnly: true
+        sku:
+          type: string
+          readOnly: true
+        ordered_quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+          readOnly: true
+        received_quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+          readOnly: true
+        rejected_quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+          readOnly: true
+        unit_cost:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+          readOnly: true
+        tax:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+          readOnly: true
+        discount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+          readOnly: true
+        line_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+          readOnly: true
+      required:
+      - discount
+      - id
+      - line_total
+      - ordered_quantity
+      - received_quantity
+      - rejected_quantity
+      - sku
+      - tax
+      - unit_cost
+      - variant
+    POItemCreate:
+      type: object
+      properties:
+        variant:
+          type: string
+          format: uuid
+        ordered_quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+        unit_cost:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+          default: '0.00'
+        tax:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+          default: '0.00'
+        discount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+          default: '0.00'
+      required:
+      - ordered_quantity
+      - variant
     PaginatedBrandList:
       type: object
       required:
@@ -2104,6 +2464,52 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/ProductVariant'
+    PaginatedPurchaseOrderList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/PurchaseOrder'
+    PaginatedRequisitionList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Requisition'
     PaginatedStockAdjustmentList:
       type: object
       required:
@@ -2546,6 +2952,175 @@ components:
       required:
       - email
       - id
+    PurchaseOrder:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        number:
+          type: string
+          readOnly: true
+        supplier:
+          type: string
+          format: uuid
+        supplier_name:
+          type: string
+          readOnly: true
+        warehouse:
+          type: string
+          format: uuid
+        requisition:
+          type: string
+          format: uuid
+          nullable: true
+        order_date:
+          type: string
+          format: date
+        expected_date:
+          type: string
+          format: date
+          nullable: true
+        currency:
+          type: string
+          maxLength: 10
+        payment_terms:
+          type: string
+          maxLength: 100
+        shipping_cost:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        tax:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        discount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        subtotal:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+          readOnly: true
+        grand_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+          readOnly: true
+        notes:
+          type: string
+        status:
+          enum:
+          - draft
+          - pending_approval
+          - approved
+          - sent
+          - acknowledged
+          - partially_received
+          - fully_received
+          - cancelled
+          - closed
+          type: string
+          description: |-
+            * `draft` - Draft
+            * `pending_approval` - Pending Approval
+            * `approved` - Approved
+            * `sent` - Sent
+            * `acknowledged` - Acknowledged
+            * `partially_received` - Partially Received
+            * `fully_received` - Fully Received
+            * `cancelled` - Cancelled
+            * `closed` - Closed
+          x-spec-enum-id: 636cf6731a4e60b9
+          readOnly: true
+        created_by:
+          type: string
+          format: uuid
+          nullable: true
+        approved_by:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/POItem'
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - approved_by
+      - created_at
+      - grand_total
+      - id
+      - items
+      - number
+      - order_date
+      - status
+      - subtotal
+      - supplier
+      - supplier_name
+      - warehouse
+    PurchaseOrderCreate:
+      type: object
+      properties:
+        supplier:
+          type: string
+          format: uuid
+        warehouse:
+          type: string
+          format: uuid
+        requisition:
+          type: string
+          format: uuid
+          nullable: true
+        order_date:
+          type: string
+          format: date
+        expected_date:
+          type: string
+          format: date
+          nullable: true
+        currency:
+          type: string
+          default: USD
+          maxLength: 10
+        payment_terms:
+          type: string
+          default: ''
+        shipping_cost:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+          default: '0.00'
+        tax:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+          default: '0.00'
+        discount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+          default: '0.00'
+        notes:
+          type: string
+          default: ''
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/POItemCreate'
+      required:
+      - items
+      - order_date
+      - supplier
+      - warehouse
     Register:
       type: object
       properties:
@@ -2571,6 +3146,106 @@ components:
       - email
       - id
       - password
+    Requisition:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        number:
+          type: string
+          readOnly: true
+        warehouse:
+          type: string
+          format: uuid
+        requested_by_email:
+          type: string
+          format: email
+          readOnly: true
+        required_date:
+          type: string
+          format: date
+          nullable: true
+        justification:
+          type: string
+        status:
+          enum:
+          - draft
+          - submitted
+          - approved
+          - rejected
+          - cancelled
+          type: string
+          description: |-
+            * `draft` - Draft
+            * `submitted` - Pending approval
+            * `approved` - Approved
+            * `rejected` - Rejected
+            * `cancelled` - Cancelled
+          x-spec-enum-id: 3ac38061e6eeae0c
+          readOnly: true
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/RequisitionItem'
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - items
+      - number
+      - requested_by_email
+      - status
+      - warehouse
+    RequisitionCreate:
+      type: object
+      properties:
+        warehouse:
+          type: string
+          format: uuid
+        required_date:
+          type: string
+          format: date
+          nullable: true
+        justification:
+          type: string
+          default: ''
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/RequisitionItem'
+      required:
+      - items
+      - warehouse
+    RequisitionItem:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        variant:
+          type: string
+          format: uuid
+        sku:
+          type: string
+          readOnly: true
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+        note:
+          type: string
+      required:
+      - id
+      - quantity
+      - sku
+      - variant
     Role:
       type: object
       properties:

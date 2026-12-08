@@ -16,7 +16,7 @@ const schema = z.object({
 
 type FormValues = z.infer<typeof schema>;
 
-const inputClass = "rounded border p-2 text-sm dark:bg-slate-900";
+const inputClass = "input-field";
 
 export function SuppliersPage() {
   const suppliers = useSuppliers();
@@ -32,13 +32,13 @@ export function SuppliersPage() {
     <section className="space-y-6">
       <div>
         <h1 className="text-2xl font-semibold">Suppliers</h1>
-        <p className="text-sm text-slate-500">
+        <p className="text-sm text-stone-500">
           Vendor profiles, payment terms and lead times used by procurement.
         </p>
       </div>
 
       <form
-        className="grid gap-3 rounded border border-slate-200 p-4 md:grid-cols-4 dark:border-slate-800"
+        className="grid gap-3 rounded border border-stone-200 p-4 md:grid-cols-4"
         onSubmit={handleSubmit((values) => {
           createSupplier.mutate(
             {
@@ -64,7 +64,7 @@ export function SuppliersPage() {
         <button
           type="submit"
           disabled={isSubmitting}
-          className="rounded bg-slate-900 px-3 py-2 text-sm text-white disabled:opacity-50 dark:bg-slate-100 dark:text-slate-900"
+          className="rounded btn-primary"
         >
           Add supplier
         </button>
@@ -79,22 +79,24 @@ export function SuppliersPage() {
       {suppliers.isPending && <p>Loading suppliers…</p>}
       {suppliers.isError && <p className="text-red-600">Could not load suppliers.</p>}
       {suppliers.isSuccess && suppliers.data.results.length === 0 && (
-        <p className="text-slate-500">No suppliers yet.</p>
+        <p className="text-stone-500">No suppliers yet.</p>
       )}
       <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
         {suppliers.data?.results.map((supplier) => (
-          <article key={supplier.id} className="rounded border border-slate-200 p-4 dark:border-slate-800">
+          <article key={supplier.id} className="rounded border border-stone-200 p-4">
             <h2 className="font-medium">{supplier.name}</h2>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-stone-500">
               {supplier.code} · {supplier.status}
             </p>
-            <p className="mt-2 text-sm text-slate-500">
+            <p className="mt-2 text-sm text-stone-500">
               Terms: {supplier.payment_terms_days} days · Lead time: {supplier.lead_time_days} days
             </p>
-            <p className="text-sm text-slate-500">{supplier.email || "—"} {supplier.city || ""}</p>
+            <p className="text-sm text-stone-500">{supplier.email || "—"} {supplier.city || ""}</p>
           </article>
         ))}
       </div>
     </section>
   );
 }
+
+

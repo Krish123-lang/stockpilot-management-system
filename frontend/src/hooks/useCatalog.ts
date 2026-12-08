@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { catalogService } from "../services/catalog";
 import { inventoryService } from "../services/inventory";
 import { supplierService } from "../services/suppliers";
+import { procurementService } from "../services/procurement";
 import {
   getOrganizations,
   login,
@@ -137,5 +138,53 @@ export function useCreateSupplier() {
   return useMutation({
     mutationFn: supplierService.create,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["suppliers"] }),
+  });
+}
+
+export function useRequisitions() {
+  return useQuery({
+    queryKey: ["requisitions"],
+    queryFn: procurementService.requisitions,
+  });
+}
+
+export function usePurchaseOrders() {
+  return useQuery({
+    queryKey: ["purchase-orders"],
+    queryFn: procurementService.purchaseOrders,
+  });
+}
+
+export function useCreateRequisition() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: procurementService.createRequisition,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["requisitions"] }),
+  });
+}
+
+export function useRequisitionAction() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, action }: { id: string; action: string }) =>
+      procurementService.requisitionAction(id, action),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["requisitions"] }),
+  });
+}
+
+export function useCreatePurchaseOrder() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: procurementService.createPurchaseOrder,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["purchase-orders"] }),
+  });
+}
+
+export function usePurchaseOrderAction() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, action }: { id: string; action: string }) =>
+      procurementService.purchaseOrderAction(id, action),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["purchase-orders"] }),
   });
 }

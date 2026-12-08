@@ -37,7 +37,7 @@ type ReceiptForm = z.infer<typeof receiptSchema>;
 type AdjustmentForm = z.infer<typeof adjustmentSchema>;
 type TransferForm = z.infer<typeof transferSchema>;
 
-const inputClass = "rounded border p-2 text-sm dark:bg-slate-900";
+const inputClass = "input-field";
 
 export function InventoryPage() {
   const balances = useInventoryBalances();
@@ -72,14 +72,14 @@ export function InventoryPage() {
     <section className="space-y-6">
       <div>
         <h1 className="text-2xl font-semibold">Inventory</h1>
-        <p className="text-sm text-slate-500">
+        <p className="text-sm text-stone-500">
           Balances are snapshots; every change is recorded as an immutable movement.
         </p>
       </div>
 
-      <div className="overflow-x-auto rounded border border-slate-200 dark:border-slate-800">
+      <div className="overflow-x-auto rounded border border-stone-200">
         <table className="w-full text-sm">
-          <thead className="bg-slate-100 text-left dark:bg-slate-900">
+          <thead className="bg-stone-100 text-left">
             <tr>
               <th className="p-2">SKU</th><th className="p-2">Warehouse</th>
               <th className="p-2">On hand</th><th className="p-2">Reserved</th>
@@ -89,7 +89,7 @@ export function InventoryPage() {
           </thead>
           <tbody>
             {balances.data?.results.map((balance) => (
-              <tr key={balance.id} className="border-t border-slate-200 dark:border-slate-800">
+              <tr key={balance.id} className="border-t border-stone-200">
                 <td className="p-2"><code>{balance.variant_sku}</code></td>
                 <td className="p-2">
                   {warehouseOptions.find((w) => w.id === balance.warehouse)?.name ?? "—"}
@@ -102,7 +102,7 @@ export function InventoryPage() {
               </tr>
             ))}
             {balances.isSuccess && balances.data.results.length === 0 && (
-              <tr><td colSpan={7} className="p-4 text-center text-slate-500">No stock yet. Receive goods below.</td></tr>
+              <tr><td colSpan={7} className="p-4 text-center text-stone-500">No stock yet. Receive goods below.</td></tr>
             )}
           </tbody>
         </table>
@@ -112,7 +112,7 @@ export function InventoryPage() {
 
       <div className="grid gap-4 lg:grid-cols-3">
         <form
-          className="space-y-2 rounded border border-slate-200 p-4 dark:border-slate-800"
+          className="space-y-2 rounded border border-stone-200 p-4"
           onSubmit={receiptForm.handleSubmit((values) => {
             const location = locationFor(values.warehouse);
             if (!location) return;
@@ -140,11 +140,11 @@ export function InventoryPage() {
           </select>
           <input {...receiptForm.register("quantity")} placeholder="Quantity" className={inputClass} />
           <input {...receiptForm.register("unit_cost")} placeholder="Unit cost" className={inputClass} />
-          <button type="submit" className="rounded bg-slate-900 px-3 py-2 text-sm text-white dark:bg-slate-100 dark:text-slate-900">Receive</button>
+          <button type="submit" className="rounded btn-primary">Receive</button>
         </form>
 
         <form
-          className="space-y-2 rounded border border-slate-200 p-4 dark:border-slate-800"
+          className="space-y-2 rounded border border-stone-200 p-4"
           onSubmit={adjustmentForm.handleSubmit((values) => {
             const location = locationFor(values.warehouse);
             if (!location) return;
@@ -172,11 +172,11 @@ export function InventoryPage() {
           </select>
           <input {...adjustmentForm.register("quantity_delta")} placeholder="Delta (+/-)" className={inputClass} />
           <input {...adjustmentForm.register("reason")} placeholder="Reason" className={inputClass} />
-          <button type="submit" className="rounded bg-slate-900 px-3 py-2 text-sm text-white dark:bg-slate-100 dark:text-slate-900">Adjust</button>
+          <button type="submit" className="rounded btn-primary">Adjust</button>
         </form>
 
         <form
-          className="space-y-2 rounded border border-slate-200 p-4 dark:border-slate-800"
+          className="space-y-2 rounded border border-stone-200 p-4"
           onSubmit={transferForm.handleSubmit((values) => {
             const fromLocation = locationFor(values.from_warehouse);
             const toLocation = locationFor(values.to_warehouse);
@@ -211,7 +211,7 @@ export function InventoryPage() {
             ))}
           </select>
           <input {...transferForm.register("quantity")} placeholder="Quantity" className={inputClass} />
-          <button type="submit" className="rounded bg-slate-900 px-3 py-2 text-sm text-white dark:bg-slate-100 dark:text-slate-900">Transfer</button>
+          <button type="submit" className="rounded btn-primary">Transfer</button>
         </form>
       </div>
 
@@ -221,16 +221,18 @@ export function InventoryPage() {
         <h2 className="font-medium">Recent movements</h2>
         <ul className="mt-2 space-y-1 text-sm">
           {movements.data?.results.map((movement) => (
-            <li key={movement.id} className="flex justify-between rounded border border-slate-200 p-2 dark:border-slate-800">
+            <li key={movement.id} className="flex justify-between rounded border border-stone-200 p-2">
               <span>{movement.movement_type}</span>
               <span>{movement.quantity} · {new Date(movement.created_at).toLocaleString()}</span>
             </li>
           ))}
           {movements.isSuccess && movements.data.results.length === 0 && (
-            <li className="text-slate-500">No movements yet.</li>
+            <li className="text-stone-500">No movements yet.</li>
           )}
         </ul>
       </div>
     </section>
   );
 }
+
+

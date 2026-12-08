@@ -19,6 +19,8 @@ def api_root(request):
             "categories": "/api/v1/categories",
             "warehouses": "/api/v1/warehouses",
             "suppliers": "/api/v1/suppliers",
+            "requisitions": "/api/v1/requisitions",
+            "purchase_orders": "/api/v1/purchase-orders",
             "inventory": "/api/v1/inventory",
             "inventory_movements": "/api/v1/inventory/movements",
             "schema": "/api/v1/schema/",

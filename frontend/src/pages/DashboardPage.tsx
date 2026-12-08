@@ -15,12 +15,12 @@ export function DashboardPage() {
     <section className="space-y-6">
       <div>
         <h1 className="text-2xl font-semibold">Dashboard</h1>
-        <p className="text-sm text-slate-500 dark:text-slate-400">
+        <p className="text-sm text-stone-500">
           Operational overview. All metrics come from the backend API.
         </p>
       </div>
 
-      <div className="rounded border border-slate-200 p-4 text-sm dark:border-slate-800">
+      <div className="rounded border border-stone-200 p-4 text-sm">
         {health.isPending && <span>Checking backend connection…</span>}
         {health.isError && (
           <span className="text-red-600">Backend unavailable. Check the API.</span>
@@ -36,13 +36,15 @@ export function DashboardPage() {
         {placeholders.map((label) => (
           <div
             key={label}
-            className="rounded border border-slate-200 p-4 dark:border-slate-800"
+            className="rounded border border-stone-200 p-4"
           >
-            <p className="text-xs uppercase tracking-wide text-slate-500">{label}</p>
-            <p className="mt-2 text-xl font-semibold text-slate-400">—</p>
+            <p className="text-xs uppercase tracking-wide text-stone-500">{label}</p>
+            <p className="mt-2 text-xl font-semibold text-stone-400">—</p>
           </div>
         ))}
       </div>
     </section>
   );
 }
+
+
