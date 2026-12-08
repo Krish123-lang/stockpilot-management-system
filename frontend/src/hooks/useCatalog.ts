@@ -4,6 +4,7 @@ import { catalogService } from "../services/catalog";
 import { inventoryService } from "../services/inventory";
 import { supplierService } from "../services/suppliers";
 import { procurementService } from "../services/procurement";
+import { receivingService } from "../services/receiving";
 import {
   getOrganizations,
   login,
@@ -186,5 +187,22 @@ export function usePurchaseOrderAction() {
     mutationFn: ({ id, action }: { id: string; action: string }) =>
       procurementService.purchaseOrderAction(id, action),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["purchase-orders"] }),
+  });
+}
+
+export function useGRNs() {
+  return useQuery({ queryKey: ["grns"], queryFn: receivingService.list });
+}
+
+export function useCreateGRN() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: receivingService.create,
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["grns"] });
+      void queryClient.invalidateQueries({ queryKey: ["purchase-orders"] });
+      void queryClient.invalidateQueries({ queryKey: ["inventory"] });
+      void queryClient.invalidateQueries({ queryKey: ["inventory-movements"] });
+    },
   });
 }

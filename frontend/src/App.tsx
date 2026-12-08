@@ -6,6 +6,7 @@ import { ProtectedRoute } from "./components/ProtectedRoute";
 import { SessionBootstrap } from "./components/SessionBootstrap";
 import { queryClient } from "./lib/queryClient";
 import { DashboardPage } from "./pages/DashboardPage";
+import { GoodsReceivingPage } from "./pages/GoodsReceivingPage";
 import { InventoryPage } from "./pages/InventoryPage";
 import { LoginPage } from "./pages/LoginPage";
 import { ProductsPage } from "./pages/ProductsPage";
@@ -29,6 +30,7 @@ export default function App() {
               <Route path="inventory" element={<InventoryPage />} />
               <Route path="suppliers" element={<SuppliersPage />} />
               <Route path="purchase-orders" element={<PurchaseOrdersPage />} />
+              <Route path="goods-receiving" element={<GoodsReceivingPage />} />
               <Route path="requisitions" element={<RequisitionsPage />} />
             </Route>
           </Route>

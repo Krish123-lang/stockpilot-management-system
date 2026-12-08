@@ -398,6 +398,109 @@ paths:
         schema:
           type: string
           format: uuid
+  /api/v1/goods-received-notes:
+    get:
+      operationId: goods_received_notes_list
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - name: X-Organization-Id
+        in: header
+        required: false
+        description: Active organization UUID, validated against the user's memberships.
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - goods-received-notes
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedGRNList'
+          description: ''
+    post:
+      operationId: goods_received_notes_create
+      tags:
+      - goods-received-notes
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GRNCreate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/GRNCreate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/GRNCreate'
+        required: true
+      security:
+      - bearerAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GRNCreate'
+          description: ''
+      parameters:
+      - name: X-Organization-Id
+        in: header
+        required: false
+        description: Active organization UUID, validated against the user's memberships.
+        schema:
+          type: string
+          format: uuid
+  /api/v1/goods-received-notes/{id}:
+    get:
+      operationId: goods_received_notes_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - name: X-Organization-Id
+        in: header
+        required: false
+        description: Active organization UUID, validated against the user's memberships.
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - goods-received-notes
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: No response body
   /api/v1/inventory:
     get:
       operationId: inventory_list
@@ -2122,6 +2225,160 @@ components:
       required:
       - new_password
       - old_password
+    GRN:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        number:
+          type: string
+          readOnly: true
+        purchase_order:
+          type: string
+          format: uuid
+        order_number:
+          type: string
+          readOnly: true
+        received_date:
+          type: string
+          format: date
+        warehouse:
+          type: string
+          format: uuid
+        location:
+          type: string
+          format: uuid
+        received_by:
+          type: string
+          format: uuid
+          nullable: true
+        notes:
+          type: string
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/GRNItem'
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - items
+      - location
+      - number
+      - order_number
+      - purchase_order
+      - received_date
+      - warehouse
+    GRNCreate:
+      type: object
+      properties:
+        purchase_order:
+          type: string
+          format: uuid
+        warehouse:
+          type: string
+          format: uuid
+        location:
+          type: string
+          format: uuid
+        received_date:
+          type: string
+          format: date
+          nullable: true
+        notes:
+          type: string
+          default: ''
+        idempotency_key:
+          type: string
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/GRNItemCreate'
+      required:
+      - items
+      - location
+      - purchase_order
+      - warehouse
+    GRNItem:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        po_item:
+          type: string
+          format: uuid
+        sku:
+          type: string
+          readOnly: true
+        received_quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+        rejected_quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+        damaged_quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+        batch_number:
+          type: string
+          maxLength: 100
+        expiry_date:
+          type: string
+          format: date
+          nullable: true
+        location:
+          type: string
+          format: uuid
+      required:
+      - id
+      - location
+      - po_item
+      - sku
+    GRNItemCreate:
+      type: object
+      properties:
+        po_item:
+          type: string
+          format: uuid
+        received_quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+          default: '0.0000'
+        rejected_quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+          default: '0.0000'
+        damaged_quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+          default: '0.0000'
+        batch_number:
+          type: string
+          default: ''
+        expiry_date:
+          type: string
+          format: date
+          nullable: true
+        location:
+          type: string
+          format: uuid
+          nullable: true
+      required:
+      - po_item
     InventoryBalance:
       type: object
       properties:
@@ -2395,6 +2652,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Category'
+    PaginatedGRNList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/GRN'
     PaginatedInventoryBalanceList:
       type: object
       required:
