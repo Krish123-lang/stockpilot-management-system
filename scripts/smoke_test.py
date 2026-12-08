@@ -189,6 +189,7 @@ def main():
     )
     print("purchase order:", status)
     order = body["id"]
+    po_item = body["items"][0]["id"]
 
     status, body = call(
         "POST",
@@ -197,6 +198,44 @@ def main():
         org=org,
     )
     print("purchase order submit:", status)
+
+    status, body = call(
+        "POST",
+        "/api/v1/supplier-invoices",
+        {
+            "supplier": supplier,
+            "purchase_order": order,
+            "invoice_date": "2026-12-08",
+            "items": [
+                {
+                    "po_item": po_item,
+                    "description": "Laptops",
+                    "quantity": "2",
+                    "unit_price": "500.00",
+                }
+            ],
+        },
+        token,
+        org,
+    )
+    print("invoice:", status)
+    invoice = body.get("id")
+
+    if invoice:
+        status, body = call(
+            "POST",
+            "/api/v1/payments",
+            {
+                "invoice": invoice,
+                "amount": "100.00",
+                "payment_date": "2026-12-09",
+                "method": "bank_transfer",
+                "idempotency_key": f"smoke-pay-{int(time.time())}",
+            },
+            token,
+            org,
+        )
+        print("payment:", status)
 
     status, body = call("GET", "/api/v1/products", token=token, org=org)
     print("product list:", status, "count:", body.get("count"))

@@ -5,6 +5,7 @@ import { inventoryService } from "../services/inventory";
 import { supplierService } from "../services/suppliers";
 import { procurementService } from "../services/procurement";
 import { receivingService } from "../services/receiving";
+import { financeService } from "../services/finance";
 import {
   getOrganizations,
   login,
@@ -203,6 +204,33 @@ export function useCreateGRN() {
       void queryClient.invalidateQueries({ queryKey: ["purchase-orders"] });
       void queryClient.invalidateQueries({ queryKey: ["inventory"] });
       void queryClient.invalidateQueries({ queryKey: ["inventory-movements"] });
+    },
+  });
+}
+
+export function useInvoices() {
+  return useQuery({ queryKey: ["invoices"], queryFn: financeService.invoices });
+}
+
+export function usePayments() {
+  return useQuery({ queryKey: ["payments"], queryFn: financeService.payments });
+}
+
+export function useCreateInvoice() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: financeService.createInvoice,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["invoices"] }),
+  });
+}
+
+export function useRecordPayment() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: financeService.recordPayment,
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["payments"] });
+      void queryClient.invalidateQueries({ queryKey: ["invoices"] });
     },
   });
 }

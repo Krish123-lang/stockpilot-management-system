@@ -1082,6 +1082,85 @@ paths:
               schema:
                 $ref: '#/components/schemas/Organization'
           description: ''
+  /api/v1/payments:
+    get:
+      operationId: payments_list
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - name: X-Organization-Id
+        in: header
+        required: false
+        description: Active organization UUID, validated against the user's memberships.
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - payments
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPaymentList'
+          description: ''
+    post:
+      operationId: payments_create
+      tags:
+      - payments
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentCreate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PaymentCreate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PaymentCreate'
+        required: true
+      security:
+      - bearerAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentCreate'
+          description: ''
+      parameters:
+      - name: X-Organization-Id
+        in: header
+        required: false
+        description: Active organization UUID, validated against the user's memberships.
+        schema:
+          type: string
+          format: uuid
   /api/v1/product-variants:
     get:
       operationId: product_variants_list
@@ -1647,6 +1726,113 @@ paths:
         schema:
           type: string
           format: uuid
+  /api/v1/supplier-invoices:
+    get:
+      operationId: supplier_invoices_list
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - name: X-Organization-Id
+        in: header
+        required: false
+        description: Active organization UUID, validated against the user's memberships.
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - supplier-invoices
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedInvoiceList'
+          description: ''
+    post:
+      operationId: supplier_invoices_create
+      tags:
+      - supplier-invoices
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InvoiceCreate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/InvoiceCreate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/InvoiceCreate'
+        required: true
+      security:
+      - bearerAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvoiceCreate'
+          description: ''
+      parameters:
+      - name: X-Organization-Id
+        in: header
+        required: false
+        description: Active organization UUID, validated against the user's memberships.
+        schema:
+          type: string
+          format: uuid
+  /api/v1/supplier-invoices/{id}:
+    get:
+      operationId: supplier_invoices_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - name: X-Organization-Id
+        in: header
+        required: false
+        description: Active organization UUID, validated against the user's memberships.
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - supplier-invoices
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Invoice'
+          description: ''
   /api/v1/suppliers:
     get:
       operationId: suppliers_list
@@ -2455,6 +2641,230 @@ components:
       - expires_at
       - id
       - role
+    Invoice:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        number:
+          type: string
+          readOnly: true
+        supplier:
+          type: string
+          format: uuid
+        supplier_name:
+          type: string
+          readOnly: true
+        purchase_order:
+          type: string
+          format: uuid
+          nullable: true
+        invoice_date:
+          type: string
+          format: date
+        due_date:
+          type: string
+          format: date
+          nullable: true
+        currency:
+          type: string
+          maxLength: 10
+        shipping_cost:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        tax:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        discount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        subtotal:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+          readOnly: true
+        grand_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+          readOnly: true
+        paid_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+          readOnly: true
+        outstanding:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+          readOnly: true
+        status:
+          enum:
+          - unpaid
+          - partially_paid
+          - paid
+          - overdue
+          - disputed
+          type: string
+          description: |-
+            * `unpaid` - Unpaid
+            * `partially_paid` - Partially paid
+            * `paid` - Paid
+            * `overdue` - Overdue
+            * `disputed` - Disputed
+          x-spec-enum-id: dc2319c82f140f6f
+          readOnly: true
+        notes:
+          type: string
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/InvoiceItem'
+          readOnly: true
+        flags:
+          type: array
+          items:
+            $ref: '#/components/schemas/MatchFlag'
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - flags
+      - grand_total
+      - id
+      - invoice_date
+      - items
+      - number
+      - outstanding
+      - paid_amount
+      - status
+      - subtotal
+      - supplier
+      - supplier_name
+    InvoiceCreate:
+      type: object
+      properties:
+        supplier:
+          type: string
+          format: uuid
+        purchase_order:
+          type: string
+          format: uuid
+          nullable: true
+        invoice_date:
+          type: string
+          format: date
+        due_date:
+          type: string
+          format: date
+          nullable: true
+        currency:
+          type: string
+          default: USD
+          maxLength: 10
+        shipping_cost:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+          default: '0.00'
+        tax:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+          default: '0.00'
+        discount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+          default: '0.00'
+        notes:
+          type: string
+          default: ''
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/InvoiceItemCreate'
+      required:
+      - invoice_date
+      - items
+      - supplier
+    InvoiceItem:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        po_item:
+          type: string
+          format: uuid
+          nullable: true
+        description:
+          type: string
+          maxLength: 200
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+        unit_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        tax:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        discount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        line_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+          readOnly: true
+      required:
+      - description
+      - id
+      - line_total
+    InvoiceItemCreate:
+      type: object
+      properties:
+        po_item:
+          type: string
+          format: uuid
+          nullable: true
+        description:
+          type: string
+          default: Invoice item
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+          default: '0.0000'
+        unit_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+          default: '0.00'
+        tax:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+          default: '0.00'
+        discount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+          default: '0.00'
     Login:
       type: object
       properties:
@@ -2467,6 +2877,37 @@ components:
       required:
       - email
       - password
+    MatchFlag:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        invoice_item:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        flag_type:
+          type: string
+          readOnly: true
+        message:
+          type: string
+          readOnly: true
+        severity:
+          type: string
+          readOnly: true
+        reviewed:
+          type: boolean
+          readOnly: true
+      required:
+      - flag_type
+      - id
+      - invoice_item
+      - message
+      - reviewed
+      - severity
     Membership:
       type: object
       properties:
@@ -2698,6 +3139,52 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/InventoryBalance'
+    PaginatedInvoiceList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Invoice'
+    PaginatedPaymentList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Payment'
     PaginatedProductList:
       type: object
       required:
@@ -3109,6 +3596,77 @@ components:
           type: string
           format: date-time
           readOnly: true
+    Payment:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        number:
+          type: string
+          readOnly: true
+        invoice:
+          type: string
+          format: uuid
+        invoice_number:
+          type: string
+          readOnly: true
+        payment_date:
+          type: string
+          format: date
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        method:
+          type: string
+          maxLength: 50
+        reference:
+          type: string
+          maxLength: 100
+        notes:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - amount
+      - created_at
+      - id
+      - invoice
+      - invoice_number
+      - number
+      - payment_date
+    PaymentCreate:
+      type: object
+      properties:
+        invoice:
+          type: string
+          format: uuid
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        payment_date:
+          type: string
+          format: date
+        method:
+          type: string
+          default: ''
+        reference:
+          type: string
+          default: ''
+        notes:
+          type: string
+          default: ''
+        idempotency_key:
+          type: string
+      required:
+      - amount
+      - invoice
+      - payment_date
     Product:
       type: object
       properties:
