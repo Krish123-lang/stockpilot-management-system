@@ -1,0 +1,24 @@
+import { apiClient, setAccessToken } from "../lib/apiClient";
+import type { Organization } from "../types/catalog";
+
+export interface LoginPayload {
+  email: string;
+  password: string;
+}
+
+export interface LoginResponse {
+  access: string;
+  user: { id: string; email: string };
+  csrfToken: string;
+}
+
+export async function login(payload: LoginPayload): Promise<LoginResponse> {
+  const { data } = await apiClient.post<LoginResponse>("/api/v1/auth/login", payload);
+  setAccessToken(data.access);
+  return data;
+}
+
+export async function getOrganizations(): Promise<Organization[]> {
+  const { data } = await apiClient.get<Organization[]>("/api/v1/organizations");
+  return data;
+}

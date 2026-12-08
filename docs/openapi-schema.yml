@@ -1,0 +1,2643 @@
+openapi: 3.0.3
+info:
+  title: StockPilot API
+  version: 1.0.0
+  description: Multi-tenant inventory and procurement management API.
+paths:
+  /api/v1/:
+    get:
+      operationId: root_retrieve
+      description: Discoverable API entry point. This is not a resource collection.
+      security:
+      - bearerAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+      parameters:
+      - name: X-Organization-Id
+        in: header
+        required: false
+        description: Active organization UUID, validated against the user's memberships.
+        schema:
+          type: string
+          format: uuid
+  /api/v1/auth/csrf:
+    get:
+      operationId: auth_csrf_retrieve
+      tags:
+      - auth
+      security:
+      - bearerAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+      parameters:
+      - name: X-Organization-Id
+        in: header
+        required: false
+        description: Active organization UUID, validated against the user's memberships.
+        schema:
+          type: string
+          format: uuid
+  /api/v1/auth/login:
+    post:
+      operationId: auth_login_create
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Login'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Login'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Login'
+        required: true
+      security:
+      - bearerAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Login'
+          description: ''
+      parameters:
+      - name: X-Organization-Id
+        in: header
+        required: false
+        description: Active organization UUID, validated against the user's memberships.
+        schema:
+          type: string
+          format: uuid
+  /api/v1/auth/logout:
+    post:
+      operationId: auth_logout_create
+      tags:
+      - auth
+      security:
+      - bearerAuth: []
+      responses:
+        '204':
+          description: No response body
+      parameters:
+      - name: X-Organization-Id
+        in: header
+        required: false
+        description: Active organization UUID, validated against the user's memberships.
+        schema:
+          type: string
+          format: uuid
+  /api/v1/auth/password/change:
+    post:
+      operationId: auth_password_change_create
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChangePassword'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ChangePassword'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ChangePassword'
+        required: true
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChangePassword'
+          description: ''
+      parameters:
+      - name: X-Organization-Id
+        in: header
+        required: false
+        description: Active organization UUID, validated against the user's memberships.
+        schema:
+          type: string
+          format: uuid
+  /api/v1/auth/profile:
+    get:
+      operationId: auth_profile_retrieve
+      tags:
+      - auth
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Profile'
+          description: ''
+      parameters:
+      - name: X-Organization-Id
+        in: header
+        required: false
+        description: Active organization UUID, validated against the user's memberships.
+        schema:
+          type: string
+          format: uuid
+    patch:
+      operationId: auth_profile_partial_update
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedProfile'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedProfile'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedProfile'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Profile'
+          description: ''
+      parameters:
+      - name: X-Organization-Id
+        in: header
+        required: false
+        description: Active organization UUID, validated against the user's memberships.
+        schema:
+          type: string
+          format: uuid
+  /api/v1/auth/refresh:
+    post:
+      operationId: auth_refresh_create
+      tags:
+      - auth
+      security:
+      - bearerAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+      parameters:
+      - name: X-Organization-Id
+        in: header
+        required: false
+        description: Active organization UUID, validated against the user's memberships.
+        schema:
+          type: string
+          format: uuid
+  /api/v1/auth/register:
+    post:
+      operationId: auth_register_create
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Register'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Register'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Register'
+        required: true
+      security:
+      - bearerAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Register'
+          description: ''
+      parameters:
+      - name: X-Organization-Id
+        in: header
+        required: false
+        description: Active organization UUID, validated against the user's memberships.
+        schema:
+          type: string
+          format: uuid
+  /api/v1/brands:
+    get:
+      operationId: brands_list
+      description: Pick a permission codename based on the HTTP verb.
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - name: X-Organization-Id
+        in: header
+        required: false
+        description: Active organization UUID, validated against the user's memberships.
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - brands
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedBrandList'
+          description: ''
+    post:
+      operationId: brands_create
+      description: Pick a permission codename based on the HTTP verb.
+      tags:
+      - brands
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Brand'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Brand'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Brand'
+        required: true
+      security:
+      - bearerAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Brand'
+          description: ''
+      parameters:
+      - name: X-Organization-Id
+        in: header
+        required: false
+        description: Active organization UUID, validated against the user's memberships.
+        schema:
+          type: string
+          format: uuid
+  /api/v1/categories:
+    get:
+      operationId: categories_list
+      description: Pick a permission codename based on the HTTP verb.
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - name: X-Organization-Id
+        in: header
+        required: false
+        description: Active organization UUID, validated against the user's memberships.
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - categories
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedCategoryList'
+          description: ''
+    post:
+      operationId: categories_create
+      description: Pick a permission codename based on the HTTP verb.
+      tags:
+      - categories
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Category'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Category'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Category'
+        required: true
+      security:
+      - bearerAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Category'
+          description: ''
+      parameters:
+      - name: X-Organization-Id
+        in: header
+        required: false
+        description: Active organization UUID, validated against the user's memberships.
+        schema:
+          type: string
+          format: uuid
+  /api/v1/inventory:
+    get:
+      operationId: inventory_list
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - name: X-Organization-Id
+        in: header
+        required: false
+        description: Active organization UUID, validated against the user's memberships.
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - inventory
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedInventoryBalanceList'
+          description: ''
+  /api/v1/inventory/adjust:
+    post:
+      operationId: inventory_adjust_create
+      tags:
+      - inventory
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdjustmentAction'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AdjustmentAction'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AdjustmentAction'
+        required: true
+      security:
+      - bearerAuth: []
+      responses:
+        '201':
+          description: No response body
+      parameters:
+      - name: X-Organization-Id
+        in: header
+        required: false
+        description: Active organization UUID, validated against the user's memberships.
+        schema:
+          type: string
+          format: uuid
+  /api/v1/inventory/adjustments:
+    get:
+      operationId: inventory_adjustments_list
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - name: X-Organization-Id
+        in: header
+        required: false
+        description: Active organization UUID, validated against the user's memberships.
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - inventory
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedStockAdjustmentList'
+          description: ''
+  /api/v1/inventory/damages:
+    post:
+      operationId: inventory_damages_create
+      tags:
+      - inventory
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StockMovementAction'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/StockMovementAction'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/StockMovementAction'
+        required: true
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: No response body
+      parameters:
+      - name: X-Organization-Id
+        in: header
+        required: false
+        description: Active organization UUID, validated against the user's memberships.
+        schema:
+          type: string
+          format: uuid
+  /api/v1/inventory/issues:
+    post:
+      operationId: inventory_issues_create
+      tags:
+      - inventory
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StockMovementAction'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/StockMovementAction'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/StockMovementAction'
+        required: true
+      security:
+      - bearerAuth: []
+      responses:
+        '201':
+          description: No response body
+      parameters:
+      - name: X-Organization-Id
+        in: header
+        required: false
+        description: Active organization UUID, validated against the user's memberships.
+        schema:
+          type: string
+          format: uuid
+  /api/v1/inventory/movements:
+    get:
+      operationId: inventory_movements_list
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - name: X-Organization-Id
+        in: header
+        required: false
+        description: Active organization UUID, validated against the user's memberships.
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - inventory
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedStockMovementList'
+          description: ''
+  /api/v1/inventory/receipts:
+    post:
+      operationId: inventory_receipts_create
+      tags:
+      - inventory
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StockMovementAction'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/StockMovementAction'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/StockMovementAction'
+        required: true
+      security:
+      - bearerAuth: []
+      responses:
+        '201':
+          description: No response body
+      parameters:
+      - name: X-Organization-Id
+        in: header
+        required: false
+        description: Active organization UUID, validated against the user's memberships.
+        schema:
+          type: string
+          format: uuid
+  /api/v1/inventory/releases:
+    post:
+      operationId: inventory_releases_create
+      tags:
+      - inventory
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StockMovementAction'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/StockMovementAction'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/StockMovementAction'
+        required: true
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: No response body
+      parameters:
+      - name: X-Organization-Id
+        in: header
+        required: false
+        description: Active organization UUID, validated against the user's memberships.
+        schema:
+          type: string
+          format: uuid
+  /api/v1/inventory/reservations:
+    post:
+      operationId: inventory_reservations_create
+      tags:
+      - inventory
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StockMovementAction'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/StockMovementAction'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/StockMovementAction'
+        required: true
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: No response body
+      parameters:
+      - name: X-Organization-Id
+        in: header
+        required: false
+        description: Active organization UUID, validated against the user's memberships.
+        schema:
+          type: string
+          format: uuid
+  /api/v1/inventory/transfer:
+    post:
+      operationId: inventory_transfer_create
+      tags:
+      - inventory
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransferAction'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TransferAction'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TransferAction'
+        required: true
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransferAction'
+          description: ''
+      parameters:
+      - name: X-Organization-Id
+        in: header
+        required: false
+        description: Active organization UUID, validated against the user's memberships.
+        schema:
+          type: string
+          format: uuid
+  /api/v1/inventory/transfers:
+    get:
+      operationId: inventory_transfers_list
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - name: X-Organization-Id
+        in: header
+        required: false
+        description: Active organization UUID, validated against the user's memberships.
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - inventory
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedStockTransferList'
+          description: ''
+  /api/v1/invitations:
+    get:
+      operationId: invitations_retrieve
+      tags:
+      - invitations
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Invitation'
+          description: ''
+      parameters:
+      - name: X-Organization-Id
+        in: header
+        required: false
+        description: Active organization UUID, validated against the user's memberships.
+        schema:
+          type: string
+          format: uuid
+    post:
+      operationId: invitations_create
+      tags:
+      - invitations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Invitation'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Invitation'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Invitation'
+        required: true
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Invitation'
+          description: ''
+      parameters:
+      - name: X-Organization-Id
+        in: header
+        required: false
+        description: Active organization UUID, validated against the user's memberships.
+        schema:
+          type: string
+          format: uuid
+  /api/v1/invitations/{token}/accept:
+    post:
+      operationId: invitations_accept_create
+      parameters:
+      - in: path
+        name: token
+        schema:
+          type: string
+        required: true
+      - name: X-Organization-Id
+        in: header
+        required: false
+        description: Active organization UUID, validated against the user's memberships.
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - invitations
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/memberships:
+    get:
+      operationId: memberships_retrieve
+      tags:
+      - memberships
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Membership'
+          description: ''
+      parameters:
+      - name: X-Organization-Id
+        in: header
+        required: false
+        description: Active organization UUID, validated against the user's memberships.
+        schema:
+          type: string
+          format: uuid
+  /api/v1/organizations:
+    get:
+      operationId: organizations_list
+      tags:
+      - organizations
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Organization'
+          description: ''
+      parameters:
+      - name: X-Organization-Id
+        in: header
+        required: false
+        description: Active organization UUID, validated against the user's memberships.
+        schema:
+          type: string
+          format: uuid
+    post:
+      operationId: organizations_create
+      tags:
+      - organizations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Organization'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Organization'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Organization'
+        required: true
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Organization'
+          description: ''
+      parameters:
+      - name: X-Organization-Id
+        in: header
+        required: false
+        description: Active organization UUID, validated against the user's memberships.
+        schema:
+          type: string
+          format: uuid
+  /api/v1/organizations/{id}:
+    get:
+      operationId: organizations_detail
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - name: X-Organization-Id
+        in: header
+        required: false
+        description: Active organization UUID, validated against the user's memberships.
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - organizations
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Organization'
+          description: ''
+  /api/v1/product-variants:
+    get:
+      operationId: product_variants_list
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - name: X-Organization-Id
+        in: header
+        required: false
+        description: Active organization UUID, validated against the user's memberships.
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - product-variants
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedProductVariantList'
+          description: ''
+  /api/v1/products:
+    get:
+      operationId: products_list
+      description: Pick a permission codename based on the HTTP verb.
+      parameters:
+      - in: query
+        name: brand
+        schema:
+          type: string
+      - in: query
+        name: category
+        schema:
+          type: string
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - in: query
+        name: status
+        schema:
+          type: string
+      - name: X-Organization-Id
+        in: header
+        required: false
+        description: Active organization UUID, validated against the user's memberships.
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - products
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedProductList'
+          description: ''
+    post:
+      operationId: products_create
+      description: Pick a permission codename based on the HTTP verb.
+      tags:
+      - products
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Product'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Product'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Product'
+        required: true
+      security:
+      - bearerAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+          description: ''
+      parameters:
+      - name: X-Organization-Id
+        in: header
+        required: false
+        description: Active organization UUID, validated against the user's memberships.
+        schema:
+          type: string
+          format: uuid
+  /api/v1/products/{id}:
+    get:
+      operationId: products_retrieve
+      description: Pick a permission codename based on the HTTP verb.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - name: X-Organization-Id
+        in: header
+        required: false
+        description: Active organization UUID, validated against the user's memberships.
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - products
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+          description: ''
+    put:
+      operationId: products_update
+      description: Pick a permission codename based on the HTTP verb.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - name: X-Organization-Id
+        in: header
+        required: false
+        description: Active organization UUID, validated against the user's memberships.
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - products
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Product'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Product'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Product'
+        required: true
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+          description: ''
+    patch:
+      operationId: products_partial_update
+      description: Pick a permission codename based on the HTTP verb.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - name: X-Organization-Id
+        in: header
+        required: false
+        description: Active organization UUID, validated against the user's memberships.
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - products
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedProduct'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedProduct'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedProduct'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+          description: ''
+  /api/v1/products/{id}/archive:
+    post:
+      operationId: products_archive_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - name: X-Organization-Id
+        in: header
+        required: false
+        description: Active organization UUID, validated against the user's memberships.
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - products
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/roles:
+    get:
+      operationId: roles_retrieve
+      tags:
+      - roles
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Role'
+          description: ''
+      parameters:
+      - name: X-Organization-Id
+        in: header
+        required: false
+        description: Active organization UUID, validated against the user's memberships.
+        schema:
+          type: string
+          format: uuid
+  /api/v1/warehouses:
+    get:
+      operationId: warehouses_list
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - name: X-Organization-Id
+        in: header
+        required: false
+        description: Active organization UUID, validated against the user's memberships.
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - warehouses
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedWarehouseList'
+          description: ''
+    post:
+      operationId: warehouses_create
+      tags:
+      - warehouses
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Warehouse'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Warehouse'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Warehouse'
+        required: true
+      security:
+      - bearerAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Warehouse'
+          description: ''
+      parameters:
+      - name: X-Organization-Id
+        in: header
+        required: false
+        description: Active organization UUID, validated against the user's memberships.
+        schema:
+          type: string
+          format: uuid
+  /api/v1/warehouses/{id}:
+    get:
+      operationId: warehouses_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - name: X-Organization-Id
+        in: header
+        required: false
+        description: Active organization UUID, validated against the user's memberships.
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - warehouses
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Warehouse'
+          description: ''
+    put:
+      operationId: warehouses_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - name: X-Organization-Id
+        in: header
+        required: false
+        description: Active organization UUID, validated against the user's memberships.
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - warehouses
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Warehouse'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Warehouse'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Warehouse'
+        required: true
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Warehouse'
+          description: ''
+    patch:
+      operationId: warehouses_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - name: X-Organization-Id
+        in: header
+        required: false
+        description: Active organization UUID, validated against the user's memberships.
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - warehouses
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedWarehouse'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedWarehouse'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedWarehouse'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Warehouse'
+          description: ''
+  /api/v1/warehouses/{warehouse_pk}/locations:
+    get:
+      operationId: warehouses_locations_list
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - in: path
+        name: warehouse_pk
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - name: X-Organization-Id
+        in: header
+        required: false
+        description: Active organization UUID, validated against the user's memberships.
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - warehouses
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedStorageLocationList'
+          description: ''
+    post:
+      operationId: warehouses_locations_create
+      parameters:
+      - in: path
+        name: warehouse_pk
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - name: X-Organization-Id
+        in: header
+        required: false
+        description: Active organization UUID, validated against the user's memberships.
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - warehouses
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StorageLocation'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/StorageLocation'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/StorageLocation'
+        required: true
+      security:
+      - bearerAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StorageLocation'
+          description: ''
+components:
+  schemas:
+    AdjustmentAction:
+      type: object
+      properties:
+        variant:
+          type: string
+          format: uuid
+        warehouse:
+          type: string
+          format: uuid
+        location:
+          type: string
+          format: uuid
+        quantity_delta:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+        reason:
+          type: string
+      required:
+      - location
+      - quantity_delta
+      - reason
+      - variant
+      - warehouse
+    Brand:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 150
+        code:
+          type: string
+          maxLength: 50
+        description:
+          type: string
+        is_active:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - code
+      - created_at
+      - id
+      - name
+    Category:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 150
+        code:
+          type: string
+          maxLength: 50
+        description:
+          type: string
+        parent:
+          type: string
+          format: uuid
+          nullable: true
+        is_active:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - code
+      - created_at
+      - id
+      - name
+    ChangePassword:
+      type: object
+      properties:
+        old_password:
+          type: string
+          writeOnly: true
+        new_password:
+          type: string
+          writeOnly: true
+          minLength: 8
+      required:
+      - new_password
+      - old_password
+    InventoryBalance:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        variant:
+          type: string
+          format: uuid
+        variant_sku:
+          type: string
+          readOnly: true
+        warehouse:
+          type: string
+          format: uuid
+        location:
+          type: string
+          format: uuid
+        on_hand:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+        reserved:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+        damaged:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+        available:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+          readOnly: true
+        average_cost:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+      required:
+      - available
+      - id
+      - location
+      - variant
+      - variant_sku
+      - warehouse
+    Invitation:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        role:
+          type: string
+          format: uuid
+        expires_at:
+          type: string
+          format: date-time
+          readOnly: true
+        accepted_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+      required:
+      - accepted_at
+      - email
+      - expires_at
+      - id
+      - role
+    Login:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          writeOnly: true
+      required:
+      - email
+      - password
+    Membership:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        user_email:
+          type: string
+          format: email
+          readOnly: true
+        role_name:
+          type: string
+          readOnly: true
+        is_active:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - role_name
+      - user_email
+    Organization:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 200
+        slug:
+          type: string
+          readOnly: true
+          pattern: ^[-a-zA-Z0-9_]+$
+        is_active:
+          type: boolean
+        configuration: {}
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - name
+      - slug
+    PaginatedBrandList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Brand'
+    PaginatedCategoryList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Category'
+    PaginatedInventoryBalanceList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/InventoryBalance'
+    PaginatedProductList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Product'
+    PaginatedProductVariantList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductVariant'
+    PaginatedStockAdjustmentList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/StockAdjustment'
+    PaginatedStockMovementList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/StockMovement'
+    PaginatedStockTransferList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/StockTransfer'
+    PaginatedStorageLocationList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/StorageLocation'
+    PaginatedWarehouseList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Warehouse'
+    PatchedProduct:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 200
+        description:
+          type: string
+        category:
+          type: string
+          format: uuid
+        brand:
+          type: string
+          format: uuid
+          nullable: true
+        status:
+          enum:
+          - active
+          - archived
+          type: string
+          description: |-
+            * `active` - Active
+            * `archived` - Archived
+          x-spec-enum-id: 24483b2c7a978b29
+        unit_of_measure:
+          type: string
+          maxLength: 20
+        tax_code:
+          type: string
+          maxLength: 50
+        variants:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductVariant'
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+    PatchedProfile:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        email:
+          type: string
+          format: email
+          readOnly: true
+        first_name:
+          type: string
+          maxLength: 150
+        last_name:
+          type: string
+          maxLength: 150
+    PatchedWarehouse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 150
+        code:
+          type: string
+          maxLength: 50
+        address_line_1:
+          type: string
+          maxLength: 200
+        address_line_2:
+          type: string
+          maxLength: 200
+        city:
+          type: string
+          maxLength: 100
+        state:
+          type: string
+          maxLength: 100
+        postal_code:
+          type: string
+          maxLength: 50
+        country:
+          type: string
+          maxLength: 100
+        manager:
+          type: string
+          format: uuid
+          nullable: true
+        is_active:
+          type: boolean
+        locations:
+          type: array
+          items:
+            $ref: '#/components/schemas/StorageLocation'
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+    Product:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 200
+        description:
+          type: string
+        category:
+          type: string
+          format: uuid
+        brand:
+          type: string
+          format: uuid
+          nullable: true
+        status:
+          enum:
+          - active
+          - archived
+          type: string
+          description: |-
+            * `active` - Active
+            * `archived` - Archived
+          x-spec-enum-id: 24483b2c7a978b29
+        unit_of_measure:
+          type: string
+          maxLength: 20
+        tax_code:
+          type: string
+          maxLength: 50
+        variants:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductVariant'
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - category
+      - created_at
+      - id
+      - name
+      - variants
+    ProductVariant:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 150
+        sku:
+          type: string
+          readOnly: true
+        barcode:
+          type: string
+          nullable: true
+          maxLength: 64
+        unit_of_measure:
+          type: string
+          maxLength: 20
+        cost_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        selling_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        tax_rate:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+        min_stock_level:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+        max_stock_level:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+        reorder_level:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+        lead_time_days:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        is_active:
+          type: boolean
+      required:
+      - id
+      - name
+      - sku
+    Profile:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        email:
+          type: string
+          format: email
+          readOnly: true
+        first_name:
+          type: string
+          maxLength: 150
+        last_name:
+          type: string
+          maxLength: 150
+      required:
+      - email
+      - id
+    Register:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        password:
+          type: string
+          writeOnly: true
+          minLength: 8
+        first_name:
+          type: string
+          maxLength: 150
+        last_name:
+          type: string
+          maxLength: 150
+      required:
+      - email
+      - id
+      - password
+    Role:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 100
+        codename:
+          type: string
+          maxLength: 100
+        is_system:
+          type: boolean
+        permissions:
+          type: array
+          items:
+            type: string
+          readOnly: true
+      required:
+      - codename
+      - id
+      - name
+      - permissions
+    StockAdjustment:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        variant:
+          type: string
+          format: uuid
+          readOnly: true
+        warehouse:
+          type: string
+          format: uuid
+          readOnly: true
+        location:
+          type: string
+          format: uuid
+          readOnly: true
+        quantity_delta:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+          readOnly: true
+        reason:
+          type: string
+          readOnly: true
+        status:
+          enum:
+          - pending
+          - completed
+          - rejected
+          type: string
+          description: |-
+            * `pending` - Pending
+            * `completed` - Completed
+            * `rejected` - Rejected
+          x-spec-enum-id: cca3414722c57aff
+          readOnly: true
+        requested_by:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        approved_by:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - approved_by
+      - created_at
+      - id
+      - location
+      - quantity_delta
+      - reason
+      - requested_by
+      - status
+      - variant
+      - warehouse
+    StockMovement:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        variant:
+          type: string
+          format: uuid
+          readOnly: true
+        warehouse:
+          type: string
+          format: uuid
+          readOnly: true
+        location:
+          type: string
+          format: uuid
+          readOnly: true
+        movement_type:
+          enum:
+          - receipt
+          - issue
+          - adjustment_in
+          - adjustment_out
+          - transfer_out
+          - transfer_in
+          - reserve
+          - release
+          - damage_in
+          - damage_out
+          type: string
+          description: |-
+            * `receipt` - Receipt
+            * `issue` - Issue
+            * `adjustment_in` - Adjustment in
+            * `adjustment_out` - Adjustment out
+            * `transfer_out` - Transfer out
+            * `transfer_in` - Transfer in
+            * `reserve` - Reserve
+            * `release` - Release
+            * `damage_in` - Damage in
+            * `damage_out` - Damage out
+          x-spec-enum-id: 015232cd2da12d66
+          readOnly: true
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+          readOnly: true
+        unit_cost:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+          readOnly: true
+        reference_type:
+          type: string
+          readOnly: true
+        reference_id:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        performed_by:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        note:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - location
+      - movement_type
+      - note
+      - performed_by
+      - quantity
+      - reference_id
+      - reference_type
+      - unit_cost
+      - variant
+      - warehouse
+    StockMovementAction:
+      type: object
+      properties:
+        variant:
+          type: string
+          format: uuid
+        warehouse:
+          type: string
+          format: uuid
+        location:
+          type: string
+          format: uuid
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+        unit_cost:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+          default: '0.00'
+        reference_type:
+          type: string
+          default: ''
+        note:
+          type: string
+          default: ''
+        idempotency_key:
+          type: string
+      required:
+      - location
+      - quantity
+      - variant
+      - warehouse
+    StockTransfer:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        variant:
+          type: string
+          format: uuid
+          readOnly: true
+        from_warehouse:
+          type: string
+          format: uuid
+          readOnly: true
+        from_location:
+          type: string
+          format: uuid
+          readOnly: true
+        to_warehouse:
+          type: string
+          format: uuid
+          readOnly: true
+        to_location:
+          type: string
+          format: uuid
+          readOnly: true
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+          readOnly: true
+        status:
+          enum:
+          - draft
+          - completed
+          type: string
+          description: |-
+            * `draft` - Draft
+            * `completed` - Completed
+          x-spec-enum-id: c2df79f0b378d47f
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - from_location
+      - from_warehouse
+      - id
+      - quantity
+      - status
+      - to_location
+      - to_warehouse
+      - variant
+    StorageLocation:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 150
+        code:
+          type: string
+          maxLength: 50
+        is_active:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - code
+      - created_at
+      - id
+      - name
+    TransferAction:
+      type: object
+      properties:
+        variant:
+          type: string
+          format: uuid
+        from_warehouse:
+          type: string
+          format: uuid
+        from_location:
+          type: string
+          format: uuid
+        to_warehouse:
+          type: string
+          format: uuid
+        to_location:
+          type: string
+          format: uuid
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+      required:
+      - from_location
+      - from_warehouse
+      - quantity
+      - to_location
+      - to_warehouse
+      - variant
+    Warehouse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 150
+        code:
+          type: string
+          maxLength: 50
+        address_line_1:
+          type: string
+          maxLength: 200
+        address_line_2:
+          type: string
+          maxLength: 200
+        city:
+          type: string
+          maxLength: 100
+        state:
+          type: string
+          maxLength: 100
+        postal_code:
+          type: string
+          maxLength: 50
+        country:
+          type: string
+          maxLength: 100
+        manager:
+          type: string
+          format: uuid
+          nullable: true
+        is_active:
+          type: boolean
+        locations:
+          type: array
+          items:
+            $ref: '#/components/schemas/StorageLocation'
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - code
+      - created_at
+      - id
+      - locations
+      - name
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

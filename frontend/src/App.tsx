@@ -1,0 +1,33 @@
+import { QueryClientProvider } from "@tanstack/react-query";
+import { BrowserRouter, Route, Routes } from "react-router-dom";
+
+import { Layout } from "./components/Layout";
+import { ProtectedRoute } from "./components/ProtectedRoute";
+import { queryClient } from "./lib/queryClient";
+import { DashboardPage } from "./pages/DashboardPage";
+import { LoginPage } from "./pages/LoginPage";
+import { PlaceholderPage } from "./pages/PlaceholderPage";
+import { ProductsPage } from "./pages/ProductsPage";
+import { WarehousesPage } from "./pages/WarehousesPage";
+
+export default function App() {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <BrowserRouter>
+        <Routes>
+          <Route path="/login" element={<LoginPage />} />
+          <Route element={<ProtectedRoute />}>
+            <Route element={<Layout />}>
+              <Route index element={<DashboardPage />} />
+              <Route path="products" element={<ProductsPage />} />
+              <Route path="warehouses" element={<WarehousesPage />} />
+              <Route path="inventory" element={<PlaceholderPage title="Inventory" phase="Phase 5" />} />
+              <Route path="suppliers" element={<PlaceholderPage title="Suppliers" phase="Phase 6" />} />
+              <Route path="purchase-orders" element={<PlaceholderPage title="Purchase Orders" phase="Phase 7" />} />
+            </Route>
+          </Route>
+        </Routes>
+      </BrowserRouter>
+    </QueryClientProvider>
+  );
+}
