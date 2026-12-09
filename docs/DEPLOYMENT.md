@@ -28,8 +28,9 @@ Never commit `.env` or real credentials.
 
 ## Deploy sequence
 
-1. Build images: `docker compose build`. Python dependencies are installed with
-   long pip timeouts/retries because some networks are slow.
+1. Build images: `docker compose build`. Python dependencies install offline from
+   the vendored Linux/Python 3.14 wheels in `backend/wheels`. Regenerate with
+   `pip download --resume-retries 30 --platform manylinux2014_x86_64 --python-version 3.14 --implementation cp --abi cp314 --only-binary=:all: -r backend/requirements.txt -d backend/wheels` when dependencies change.
 2. Apply migrations: `docker compose run --rm web python manage.py migrate`
 3. Start: `docker compose up -d`
 4. Verify:
