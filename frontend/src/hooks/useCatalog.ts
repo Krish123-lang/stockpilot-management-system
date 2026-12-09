@@ -10,6 +10,7 @@ import { monitoringService } from "../services/monitoring";
 import { notificationService } from "../services/notifications";
 import { reportService } from "../services/reports";
 import type { DashboardFilters } from "../types/dashboard";
+import { adminService } from "../services/admin";
 import {
   getOrganizations,
   login,
@@ -74,10 +75,6 @@ export function useSessionRestore() {
     },
     onSettled: () => setSessionReady(true),
   });
-}
-
-export function useOrganizations() {
-  return useQuery({ queryKey: ["organizations"], queryFn: getOrganizations });
 }
 
 export function useVariants() {
@@ -287,6 +284,52 @@ export function useUpdateNotificationPreferences() {
     onSuccess: () =>
       queryClient.invalidateQueries({ queryKey: ["notification-preferences"] }),
   });
+}
+
+export function useAuditLogs() {
+  return useQuery({ queryKey: ["audit-logs"], queryFn: adminService.auditLogs });
+}
+
+export function useMemberships() {
+  return useQuery({ queryKey: ["memberships"], queryFn: adminService.memberships });
+}
+
+export function useRoles() {
+  return useQuery({ queryKey: ["roles"], queryFn: adminService.roles });
+}
+
+export function useInvitationCreate() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (payload: { email: string; role: string }) => adminService.invite(payload),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["memberships"] }),
+  });
+}
+
+export function useUpdateMembership() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, payload }: { id: string; payload: { role: string; is_active: boolean } }) =>
+      adminService.updateMembership(id, payload),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["memberships"] }),
+  });
+}
+
+export function useOrganizations() {
+  return useQuery({ queryKey: ["organizations"], queryFn: adminService.organizations });
+}
+
+export function useUpdateOrganization() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, name }: { id: string; name: string }) =>
+      adminService.updateOrganization(id, { name }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["organizations"] }),
+  });
+}
+
+export function useMovements() {
+  return useQuery({ queryKey: ["inventory-movements"], queryFn: adminService.movements });
 }
 
 export function useReportList() {

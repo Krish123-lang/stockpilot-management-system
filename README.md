@@ -1,64 +1,134 @@
 # StockPilot Management System
 
-Multi-tenant inventory and purchase order management SaaS (Django + React).
+Multi-tenant inventory and purchase order management SaaS for small and medium businesses.
 
-## Current status
+## Business problem
 
-Foundation complete: Django project, tenant context middleware, custom user and
-organization models, health endpoints, React/Vite shell, Docker Compose, CI.
-Business modules are implemented incrementally. See `docs/` for architecture
-and database decisions.
+SMBs track stock and procurement in spreadsheets: no single stock truth, no audit
+trail, weak approval control, and no reliable view of what is low, overdue or
+costly. StockPilot provides one tenant-isolated system from requisition to payment
+with every stock change traceable to a person, document and timestamp.
 
-## Local development
+## Main features
+
+- Organizations, memberships, invitations and 8 configurable roles.
+- Email login with rotating refresh cookie, CSRF, rate limiting and silent session restore.
+- Products with variants, independent SKUs, categories, brands and warehouses/locations.
+- Immutable stock ledger with locked balances, receipts, issues, adjustments,
+  transfers, reservations, damaged and rejected stock, and idempotency protection.
+- Suppliers, requisitions with approval decisions, and purchase orders with an
+  explicit state machine.
+- Goods received notes (partial deliveries, damaged/rejected quantities), supplier
+  invoices, three-way match flags and partial payments.
+- Deterministic reorder suggestions, low/out/dead/slow-moving/overstock alerts.
+- In-app notifications with preferences, audit logs, CSV/XLSX/PDF reports and a live dashboard.
+
+## Technology stack
+
+Backend: Python 3.14.10, Django 6.1.4, DRF, SimpleJWT, django-filter,
+drf-spectacular (+ sidecar), PostgreSQL 16, Redis 7, Celery, django-axes,
+openpyxl, reportlab.
+
+Frontend: React 19, TypeScript (strict), Vite, React Router, TanStack Query,
+React Hook Form, Zod, Recharts, Axios, Tailwind CSS.
+
+Infrastructure: Docker Compose, Nginx, GitHub Actions, structured logs, health checks.
+
+## Architecture
+
+```mermaid
+flowchart TB
+    Browser[React SPA] -->|HTTPS /api/v1| Nginx[Nginx / Vite proxy]
+    Nginx --> Django["Django modular monolith"]
+    Django --> PG[(PostgreSQL)]
+    Django --> Redis[(Redis)]
+    Redis --> Worker[Celery worker]
+    Beat[Celery beat] --> Redis
+    Worker --> PG
+```
+
+See `docs/ARCHITECTURE.md` and `docs/DATABASE_DESIGN.md` for details.
+
+## Installation
 
 ```powershell
-# backend checks and tests (uses your prepared virtual environment)
-cd backend
-python manage.py check --settings=config.settings.test
-python manage.py test tests --settings=config.settings.test
-
-# frontend
+cd D:\DajngoProjects\StockPilot
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r backend\requirements.txt
 cd frontend
 npm install
-npm run typecheck
-npm test
+```
+
+Copy `.env.example` to `.env` and change `DJANGO_SECRET_KEY` for anything beyond local use.
+The Docker Postgres is published on host port **5433**; an older local PostgreSQL
+on 5432 (including a `StockPilot` database) is untouched.
+
+Full stack:
+
+```powershell
+docker compose up -d --build
+python backend\manage.py migrate --settings=config.settings.dev
+python scripts\smoke_test.py
+```
+
+Split local mode:
+
+```powershell
+# terminal 1
+cd backend
+python manage.py runserver --settings=config.settings.dev
+
+# terminal 2
+cd frontend
 npm run dev
 ```
 
-Docker (full stack):
+## URLs
+
+- Frontend: http://localhost:5173
+- API root: http://localhost:8000/api/v1/
+- Swagger UI: http://localhost:8000/api/v1/schema/swagger-ui/
+- ReDoc: http://localhost:8000/api/v1/schema/redoc/
+- Django admin: http://localhost:8000/admin/
+- Health: http://localhost:8000/health/live and `/health/ready`
+
+## Tests
 
 ```powershell
-docker compose up --build
+cd backend
+python manage.py test --settings=config.settings.test
+python manage.py spectacular --validate --settings=config.settings.test --file ../docs/openapi-schema.yml
+python scripts\smoke_test.py
+
+cd ..\frontend
+npm run typecheck
+npm test
+npm run build
+npm audit --omit=dev --audit-level=high
+npm run e2e    # with the stack running
 ```
 
-- Local dev database: `127.0.0.1:5433` (Docker Postgres). Any older PostgreSQL
-  instance on 5432, including a database named `StockPilot`, is untouched.
-- API: http://localhost:8000/api/v1/
-- Swagger: http://localhost:8000/api/v1/schema/swagger-ui/
-- Frontend: http://localhost:5173
-- Django admin: http://localhost:8000/admin/ (or http://localhost:5173/admin/ via Docker Nginx, or http://localhost:5174/admin/ via the Vite proxy)
-- API root: http://localhost:8000/api/v1/ — a plain JSON directory of endpoints, not a styled page. Use Swagger UI / ReDoc for the interactive UI:
-  - http://localhost:8000/api/v1/schema/swagger-ui/
-  - http://localhost:8000/api/v1/schema/redoc/
-  Swagger/ReDoc assets are served locally by `drf-spectacular-sidecar`, so no CDN is required.
-- Health: http://localhost:8000/health/live and /health/ready
+See `docs/TESTING.md`.
 
 ## Demo credentials
 
-The smoke test seeds this account:
-
 ```
-email: demo@example.com
+email:    demo@example.com
 password: Str0ngPass!123
 ```
 
-It owns an organization with a sample category, product/variant and warehouse.
-A Django `createsuperuser` account can log into the admin and the SPA, but it
-has **no organization membership** until you create an organization with it —
-tenant-scoped API calls will otherwise return 401/403. Use the demo account to
-explore the full workflow.
+The smoke test seeds an organization with a category, product/variant, warehouse,
+supplier, requisition, purchase order, invoice, payment and stock movements.
+A superuser must create an organization before tenant-scoped API calls work.
 
-Access tokens are stored in memory only, so a page refresh requires signing in again.
+Access tokens are held in memory; the HttpOnly refresh cookie silently restores
+the session on page reload.
+
+## Screenshots and deployment
+
+Screenshots and a live deployment URL will be added here only after a real
+deployment is verified. See `docs/DEPLOYMENT.md`.
 
 ## Documentation
 
@@ -66,7 +136,9 @@ Access tokens are stored in memory only, so a page refresh requires signing in a
 - `docs/DATABASE_DESIGN.md`
 - `docs/API_DOCUMENTATION.md`
 - `docs/SECURITY.md`
+- `docs/DEVELOPMENT_GUIDE.md`
+- `docs/DEPLOYMENT.md`
+- `docs/TESTING.md`
+- `docs/CONTRIBUTING.md`
+- `docs/CHANGELOG.md`
 - `docs/decisions/`
-
-Live deployment URL, screenshots and demo credentials will be added only after
-a real deployment and seed data exist.

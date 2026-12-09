@@ -30,7 +30,12 @@
 /api/v1/payments/
 /api/v1/notifications/
 /api/v1/reports/
+/api/v1/reports/dashboard
+/api/v1/reports/view?report=<name>&export=csv|xlsx|pdf
 /api/v1/audit-logs/
+/api/v1/notifications/
+/api/v1/notification-preferences
+/api/v1/memberships/{id}   PATCH (role assignment)
 ```
 
 ## 3. Tenant context

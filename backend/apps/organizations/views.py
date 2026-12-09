@@ -1,5 +1,5 @@
 from drf_spectacular.utils import extend_schema
-from rest_framework import status
+from rest_framework import generics, status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -15,6 +15,7 @@ from .selectors import (
 from .serializers import (
     InvitationSerializer,
     MembershipSerializer,
+    MembershipUpdateSerializer,
     OrganizationSerializer,
     RoleSerializer,
 )
@@ -42,8 +43,14 @@ class OrganizationListCreateView(APIView):
 
 
 class OrganizationDetailView(APIView):
-    permission_classes = [IsOrganizationMember]
+    permission_classes = [HasOrgPermission]
     serializer_class = OrganizationSerializer
+
+    def get_permissions(self):
+        self.required_permission = (
+            "settings.manage" if self.request.method in {"PATCH", "PUT"} else None
+        )
+        return super().get_permissions()
 
     def _get_object(self, request, pk):
         if str(request.organization.id) != str(pk):
@@ -57,6 +64,18 @@ class OrganizationDetailView(APIView):
             return Response(status=status.HTTP_404_NOT_FOUND)
         return Response(OrganizationSerializer(organization).data)
 
+    @extend_schema(request=OrganizationSerializer, responses={200: OrganizationSerializer})
+    def patch(self, request, pk):
+        organization = self._get_object(request, pk)
+        if organization is None:
+            return Response(status=status.HTTP_404_NOT_FOUND)
+        serializer = OrganizationSerializer(
+            organization, data=request.data, partial=True
+        )
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(serializer.data)
+
 
 class MembershipListView(APIView):
     permission_classes = [IsOrganizationMember]
@@ -65,6 +84,19 @@ class MembershipListView(APIView):
     def get(self, request):
         memberships = memberships_for_organization(request.organization)
         return Response(MembershipSerializer(memberships, many=True).data)
+
+
+class MembershipUpdateView(generics.UpdateAPIView):
+    serializer_class = MembershipUpdateSerializer
+    permission_classes = [HasOrgPermission]
+    required_permission = "members.manage"
+
+    def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):
+            from .models import Membership
+
+            return Membership.objects.none()
+        return memberships_for_organization(self.request.organization)
 
 
 class InvitationListCreateView(APIView):

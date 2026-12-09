@@ -32,6 +32,12 @@ class MembershipSerializer(serializers.ModelSerializer):
         read_only_fields = ["id", "user_email", "role_name", "created_at"]
 
 
+class MembershipUpdateSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Membership
+        fields = ["role", "is_active"]
+
+
 class InvitationSerializer(serializers.ModelSerializer):
     class Meta:
         model = Invitation

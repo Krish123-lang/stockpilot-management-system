@@ -4,6 +4,7 @@ from .views import (
     InvitationAcceptView,
     InvitationListCreateView,
     MembershipListView,
+    MembershipUpdateView,
     OrganizationDetailView,
     OrganizationListCreateView,
     RoleListView,
@@ -17,6 +18,11 @@ urlpatterns = [
         name="organization-detail",
     ),
     path("memberships", MembershipListView.as_view(), name="membership-list"),
+    path(
+        "memberships/<uuid:pk>",
+        MembershipUpdateView.as_view(),
+        name="membership-update",
+    ),
     path("invitations", InvitationListCreateView.as_view(), name="invitation-list"),
     path(
         "invitations/<str:token>/accept",

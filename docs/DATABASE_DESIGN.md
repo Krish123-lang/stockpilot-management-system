@@ -2,39 +2,43 @@
 
 ## 1. Engine and conventions
 
-- PostgreSQL 16.
-- UUID primary keys on all business entities.
-- Every org-owned table has `organization_id` FK + composite index with common filter columns.
-- `created_at`, `updated_at` on all business tables.
-- Quantities: `NUMERIC(18,4)`. Money: `NUMERIC(18,2)`. Never `FloatField`.
-- Timestamps stored UTC.
+- PostgreSQL 16, UUID primary keys, `NUMERIC` for money/quantities.
+- Every org-owned table has `organization_id` with an index.
+- `created_at` / `updated_at` on all business tables; UTC timestamps.
+- `PROTECT` on records referenced by history; archive instead of delete.
 
-## 2. Logical ER diagram
+## 2. Entity groups
+
+| Group | Entities |
+|---|---|
+| Identity & tenancy | User, Organization, Membership, Invitation, Role, Permission |
+| Catalogue | Category, Brand, Product, ProductVariant |
+| Warehousing | Warehouse, StorageLocation |
+| Inventory | InventoryBalance, StockMovement, StockAdjustment, StockTransfer, ReorderSuggestion |
+| Suppliers | Supplier, SupplierProduct |
+| Procurement | Requisition, RequisitionItem, ApprovalDecision, PurchaseOrder, POItem |
+| Receiving | GoodsReceivedNote, GRNItem |
+| Finance | SupplierInvoice, InvoiceItem, ThreeWayMatchFlag, Payment |
+| System | Notification, NotificationPreference, AuditLog, IdempotencyKey |
+| Security | Axes AccessAttempt, AccessFailureLog, AccessLog |
+
+## 3. Key relationships
 
 ```mermaid
 erDiagram
     USER ||--o{ MEMBERSHIP : has
     ORGANIZATION ||--o{ MEMBERSHIP : has
-    ORGANIZATION ||--o{ INVITATION : sends
     ROLE ||--o{ MEMBERSHIP : assigned
-    ROLE ||--o{ ROLE_PERMISSION : grants
     ORGANIZATION ||--o{ CATEGORY : owns
-    ORGANIZATION ||--o{ BRAND : owns
-    CATEGORY ||--o| PRODUCT : parent
-    BRAND ||--o| PRODUCT : brand
+    CATEGORY ||--o{ PRODUCT : contains
     PRODUCT ||--o{ VARIANT : has
     ORGANIZATION ||--o{ WAREHOUSE : owns
     WAREHOUSE ||--o{ LOCATION : has
-    VARIANT ||--o{ INVENTORY_BALANCE : "per warehouse/location"
+    VARIANT ||--o{ INVENTORY_BALANCE : "per location"
     INVENTORY_BALANCE ||--o{ STOCK_MOVEMENT : "ledger"
+    VARIANT ||--o{ REORDER_SUGGESTION : forecast
     ORGANIZATION ||--o{ SUPPLIER : owns
-    SUPPLIER ||--o{ SUPPLIER_PRODUCT : catalog
-    ORGANIZATION ||--o{ REQUISITION : owns
-    REQUISITION ||--o{ REQUISITION_ITEM : has
-    REQUISITION ||--o{ APPROVAL_DECISION : records
-    ORGANIZATION ||--o{ PURCHASE_ORDER : owns
     SUPPLIER ||--o{ PURCHASE_ORDER : receives
-    WAREHOUSE ||--o{ PURCHASE_ORDER : destination
     PURCHASE_ORDER ||--o{ PO_ITEM : has
     PURCHASE_ORDER ||--o{ GRN : receives
     GRN ||--o{ GRN_ITEM : has
@@ -44,49 +48,32 @@ erDiagram
     INVOICE ||--o{ PAYMENT : paid_by
     INVOICE ||--o{ MATCH_FLAG : flagged
     ORGANIZATION ||--o{ NOTIFICATION : owns
-    ORGANIZATION ||--o{ AUDIT_LOG : owns
-    ORGANIZATION ||--o{ IDEMPOTENCY_KEY : owns
+    ORGANIZATION ||--o{ AUDIT_LOG : records
+    ORGANIZATION ||--o{ IDEMPOTENCY_KEY : protects
 ```
-
-## 3. Entity groups
-
-| Group | Entities |
-|---|---|
-| Identity | User, Organization, Membership, Invitation, Role, Permission |
-| Catalogue | Category, Brand, Product, ProductVariant |
-| Warehousing | Warehouse, StorageLocation |
-| Inventory | InventoryBalance, StockMovement, StockAdjustment, StockTransfer, Reservation |
-| Suppliers | Supplier, SupplierProduct |
-| Procurement | Requisition, RequisitionItem, ApprovalDecision, PurchaseOrder, POItem |
-| Receiving | GoodsReceivedNote, GRNItem |
-| Finance | SupplierInvoice, InvoiceItem, ThreeWayMatchFlag, Payment |
-| System | Notification, NotificationPreference, AuditLog, IdempotencyKey |
 
 ## 4. Critical invariants
 
-- `UNIQUE(organization_id, sku)` on ProductVariant.
-- `UNIQUE(organization_id, code)` on Category, Brand, Supplier, Warehouse.
-- `UNIQUE(variant_id, warehouse_id, location_id)` on InventoryBalance.
-- `UNIQUE(organization_id, key)` on IdempotencyKey.
-- `CHECK(quantity >= 0)`, `CHECK(received_qty <= ordered_qty)`.
-- `on_delete=PROTECT` for records referenced by history; archive instead of delete.
-- PO status transitions enforced in `procurement.services`, not by serializer patches.
-- `StockMovement` rows are immutable. Corrections are compensating movements.
+- `UNIQUE(organization, sku)` on ProductVariant.
+- `UNIQUE(variant, warehouse, location)` on InventoryBalance.
+- `UNIQUE(organization, key)` on IdempotencyKey and Notification dedupe keys.
+- `CHECK` constraints: non-negative quantities; `reserved <= on_hand`.
+- PO status transitions only through `procurement.services`.
+- StockMovement rows are immutable; corrections are compensating movements.
+- Invoice/payment totals derived with `Decimal`; no floats.
 
 ## 5. Indexes
 
-- `(organization_id, created_at)` on all transactional tables.
-- `(organization_id, status)` on PurchaseOrder, Requisition, Invoice.
-- `(organization_id, supplier_id)` on PurchaseOrder, Invoice.
-- `(variant_id, created_at)` on StockMovement.
-- `(variant_id, warehouse_id, location_id)` on InventoryBalance.
+- `(organization, created_at)`, `(organization, status)` on transactional tables.
+- `(organization, variant, created_at)` on StockMovement.
+- `(organization, supplier)` on PurchaseOrder and Invoice.
+- Minimal explicit indexes; extra indexes added only when a measured query needs them.
 
-## 6. Inventory model decision
+## 6. Design decisions
 
-`InventoryBalance` is a materialised snapshot for fast reads. `StockMovement` is the immutable source of truth for audit and reconciliation. All writes go through `inventory.services` inside `transaction.atomic()` with `select_for_update()` on the balance row.
-
-Valuation uses **moving weighted average** at receipt. FIFO is deferred and documented as a future alternative.
-
-## 7. Tenant isolation
-
-Every org-owned row carries `organization_id`. Reads use scoped selectors; writes use services that re-scope by the authenticated membership organization. Automated cross-tenant tests cover every resource type. PostgreSQL row-level security is deferred as defence-in-depth, not an MVP feature.
+- Balances are materialised snapshots; the movement ledger is the audit source.
+- Valuation uses moving weighted average cost; FIFO is deferred.
+- Reorder logic lives in `inventory/forecasting.py`, separate from views.
+- Three-way matching stores review flags rather than auto-posting adjustments.
+- Row-level PostgreSQL security is deferred; isolation is enforced in scoped
+  selectors/services and proven by cross-tenant tests.

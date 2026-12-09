@@ -22,6 +22,52 @@ paths:
         schema:
           type: string
           format: uuid
+  /api/v1/audit-logs:
+    get:
+      operationId: audit_logs_list
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - name: X-Organization-Id
+        in: header
+        required: false
+        description: Active organization UUID, validated against the user's memberships.
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - audit-logs
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAuditLogList'
+          description: ''
   /api/v1/auth/csrf:
     get:
       operationId: auth_csrf_retrieve
@@ -1081,6 +1127,84 @@ paths:
         schema:
           type: string
           format: uuid
+  /api/v1/memberships/{id}:
+    put:
+      operationId: memberships_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - name: X-Organization-Id
+        in: header
+        required: false
+        description: Active organization UUID, validated against the user's memberships.
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - memberships
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MembershipUpdate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MembershipUpdate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MembershipUpdate'
+        required: true
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MembershipUpdate'
+          description: ''
+    patch:
+      operationId: memberships_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - name: X-Organization-Id
+        in: header
+        required: false
+        description: Active organization UUID, validated against the user's memberships.
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - memberships
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedMembershipUpdate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedMembershipUpdate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedMembershipUpdate'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MembershipUpdate'
+          description: ''
   /api/v1/notification-preferences:
     get:
       operationId: notification_preferences_retrieve
@@ -1279,6 +1403,44 @@ paths:
           format: uuid
       tags:
       - organizations
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Organization'
+          description: ''
+    patch:
+      operationId: organizations_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - name: X-Organization-Id
+        in: header
+        required: false
+        description: Active organization UUID, validated against the user's memberships.
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - organizations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedOrganization'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedOrganization'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedOrganization'
       security:
       - bearerAuth: []
       responses:
@@ -2619,6 +2781,55 @@ components:
       - reason
       - variant
       - warehouse
+    AuditLog:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        action:
+          type: string
+          readOnly: true
+        resource_type:
+          type: string
+          readOnly: true
+        resource_id:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        previous_values:
+          readOnly: true
+        new_values:
+          readOnly: true
+        actor_email:
+          type: string
+          format: email
+          readOnly: true
+          nullable: true
+        ip_address:
+          type: string
+          readOnly: true
+          nullable: true
+        correlation_id:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - action
+      - actor_email
+      - correlation_id
+      - created_at
+      - id
+      - ip_address
+      - new_values
+      - previous_values
+      - resource_id
+      - resource_type
     Brand:
       type: object
       properties:
@@ -3210,6 +3421,16 @@ components:
       - id
       - role_name
       - user_email
+    MembershipUpdate:
+      type: object
+      properties:
+        role:
+          type: string
+          format: uuid
+        is_active:
+          type: boolean
+      required:
+      - role
     Notification:
       type: object
       properties:
@@ -3381,6 +3602,29 @@ components:
       required:
       - ordered_quantity
       - variant
+    PaginatedAuditLogList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/AuditLog'
     PaginatedBrandList:
       type: object
       required:
@@ -3795,6 +4039,14 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Warehouse'
+    PatchedMembershipUpdate:
+      type: object
+      properties:
+        role:
+          type: string
+          format: uuid
+        is_active:
+          type: boolean
     PatchedNotificationPreference:
       type: object
       properties:
@@ -3806,6 +4058,27 @@ components:
           type: boolean
         invoice_due:
           type: boolean
+    PatchedOrganization:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 200
+        slug:
+          type: string
+          readOnly: true
+          pattern: ^[-a-zA-Z0-9_]+$
+        is_active:
+          type: boolean
+        configuration: {}
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
     PatchedProduct:
       type: object
       properties:

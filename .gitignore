@@ -8,6 +8,9 @@ staticfiles/
 media/
 node_modules/
 dist/
+playwright-report/
+test-results/
+blob-report/
 .coverage
 htmlcov/
 .pytest_cache/

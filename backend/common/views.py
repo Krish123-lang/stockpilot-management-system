@@ -25,6 +25,7 @@ def api_root(request):
             "invoices": "/api/v1/supplier-invoices",
             "payments": "/api/v1/payments",
             "notifications": "/api/v1/notifications",
+            "audit_logs": "/api/v1/audit-logs",
             "reports": "/api/v1/reports",
             "dashboard": "/api/v1/reports/dashboard",
             "inventory": "/api/v1/inventory",
