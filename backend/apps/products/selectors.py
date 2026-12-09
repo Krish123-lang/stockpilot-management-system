@@ -23,6 +23,8 @@ def products_for_organization(organization):
 
 
 def variants_for_organization(organization):
-    return ProductVariant.objects.filter(organization=organization).select_related(
-        "product"
+    return (
+        ProductVariant.objects.filter(organization=organization)
+        .select_related("product")
+        .order_by("sku")
     )
