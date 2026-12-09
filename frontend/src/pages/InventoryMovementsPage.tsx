@@ -1,7 +1,8 @@
-import { useMovements } from "../hooks/useCatalog";
+import { useInventoryMovements } from "../hooks/useCatalog";
 
 export function InventoryMovementsPage() {
-  const movements = useMovements();
+  const movements = useInventoryMovements();
+  const rows = movements.data?.results ?? [];
 
   return (
     <section className="space-y-4">
@@ -9,6 +10,8 @@ export function InventoryMovementsPage() {
         <h1 className="text-2xl font-semibold">Inventory Movements</h1>
         <p className="text-sm text-stone-500">Immutable ledger of every stock change.</p>
       </div>
+      {movements.isPending && <p>Loading movements…</p>}
+      {movements.isError && <p className="text-rose-700">Could not load movements.</p>}
       <div className="overflow-x-auto rounded-2xl border border-stone-200 bg-white shadow-sm">
         <table className="w-full text-sm">
           <thead className="bg-stone-100 text-left">
@@ -21,7 +24,7 @@ export function InventoryMovementsPage() {
             </tr>
           </thead>
           <tbody>
-            {movements.data?.map((movement) => (
+            {rows.map((movement) => (
               <tr key={movement.id} className="border-t border-stone-200">
                 <td className="p-2">{new Date(movement.created_at).toLocaleDateString()}</td>
                 <td className="p-2"><code>{movement.variant}</code></td>
@@ -30,7 +33,7 @@ export function InventoryMovementsPage() {
                 <td className="p-2">{movement.unit_cost}</td>
               </tr>
             ))}
-            {movements.isSuccess && movements.data.length === 0 && (
+            {movements.isSuccess && rows.length === 0 && (
               <tr><td colSpan={5} className="p-4 text-center text-stone-500">No movements yet.</td></tr>
             )}
           </tbody>

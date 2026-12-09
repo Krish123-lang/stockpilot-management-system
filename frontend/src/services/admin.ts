@@ -1,6 +1,5 @@
 import { apiClient } from "../lib/apiClient";
 import type { Paginated } from "../types/catalog";
-import type { StockMovement } from "../types/inventory";
 import type {
   AuditLog,
   MembershipRecord,
@@ -34,10 +33,4 @@ export const adminService = {
   },
   updateOrganization: (id: string, payload: { name: string }) =>
     apiClient.patch(`/api/v1/organizations/${id}`, payload),
-  movements: async (): Promise<StockMovement[]> => {
-    const { data } = await apiClient.get<Paginated<StockMovement>>(
-      "/api/v1/inventory/movements"
-    );
-    return data.results;
-  },
 };

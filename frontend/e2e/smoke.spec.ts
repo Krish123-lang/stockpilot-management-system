@@ -47,6 +47,22 @@ test("create a supplier", async ({ page }) => {
   await expect(page.getByText("E2E Supplier")).toBeVisible();
 });
 
+test("account menu shows profile and signs out", async ({ page }) => {
+  await login(page);
+  await page.getByRole("button", { name: "Account menu" }).click();
+  await expect(page.getByText("demo@example.com")).toBeVisible();
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await expect(page).toHaveURL(/\/login/);
+});
+
+test("navigate from inventory to movements without a refresh", async ({ page }) => {
+  await login(page);
+  await page.getByRole("link", { name: "Inventory", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Inventory", exact: true })).toBeVisible();
+  await page.getByRole("link", { name: "Movements" }).click();
+  await expect(page.getByRole("heading", { name: "Inventory Movements" })).toBeVisible();
+});
+
 test("create a purchase requisition", async ({ page }) => {
   await login(page);
   await page.getByRole("link", { name: "Requisitions" }).click();

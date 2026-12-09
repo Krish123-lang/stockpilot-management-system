@@ -1,8 +1,8 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { NavLink, Outlet } from "react-router-dom";
+import { NavLink, Outlet, useNavigate } from "react-router-dom";
 
-import { useOrganizations } from "../hooks/useCatalog";
+import { useLogout, useOrganizations, useProfile } from "../hooks/useCatalog";
 import { setActiveOrganization } from "../lib/apiClient";
 
 interface NavItem {
@@ -113,7 +113,11 @@ function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
 
 export function Layout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
   const organizations = useOrganizations();
+  const profile = useProfile();
+  const logout = useLogout();
+  const navigate = useNavigate();
   const queryClient = useQueryClient();
 
   return (
@@ -161,11 +165,52 @@ export function Layout() {
                 </option>
               ))}
             </select>
-            <div className="flex items-center gap-2 rounded-full border border-stone-200 bg-white py-1 pl-1 pr-3 shadow-sm">
-              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-amber-100 text-xs font-semibold text-amber-800">
-                A
-              </span>
-              <span className="hidden text-sm text-stone-600 sm:inline">Account</span>
+            <div className="relative">
+              <button
+                type="button"
+                aria-label="Account menu"
+                aria-expanded={accountOpen}
+                className="flex items-center gap-2 rounded-full border border-stone-200 bg-white py-1 pl-1 pr-3 shadow-sm transition hover:bg-stone-50"
+                onClick={() => setAccountOpen((open) => !open)}
+              >
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-amber-100 text-xs font-semibold text-amber-800">
+                  {(profile.data?.email ?? "A").slice(0, 1).toUpperCase()}
+                </span>
+                <span className="hidden text-sm text-stone-600 sm:inline">Account</span>
+              </button>
+
+              {accountOpen && (
+                <div className="absolute right-0 top-11 z-30 w-56 rounded-xl border border-stone-200 bg-white p-2 shadow-lg">
+                  <div className="border-b border-stone-100 px-2 pb-2">
+                    <p className="truncate text-sm font-medium text-stone-800">
+                      {profile.data?.email ?? "Account"}
+                    </p>
+                    <p className="text-xs text-stone-400">Signed in</p>
+                  </div>
+                  <button
+                    type="button"
+                    className="mt-1 w-full rounded-lg px-2 py-2 text-left text-sm text-stone-600 hover:bg-stone-50"
+                    onClick={() => {
+                      setAccountOpen(false);
+                      navigate("/settings");
+                    }}
+                  >
+                    Organization settings
+                  </button>
+                  <button
+                    type="button"
+                    className="w-full rounded-lg px-2 py-2 text-left text-sm text-rose-700 hover:bg-rose-50"
+                    onClick={() => {
+                      setAccountOpen(false);
+                      logout.mutate(undefined, {
+                        onSuccess: () => navigate("/login"),
+                      });
+                    }}
+                  >
+                    Sign out
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         </header>

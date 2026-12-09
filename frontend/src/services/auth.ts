@@ -24,6 +24,22 @@ export async function refreshAccessToken(): Promise<string> {
   return data.access;
 }
 
+export interface UserProfile {
+  id: string;
+  email: string;
+  first_name: string;
+  last_name: string;
+}
+
+export async function getProfile(): Promise<UserProfile> {
+  const { data } = await apiClient.get<UserProfile>("/api/v1/auth/profile");
+  return data;
+}
+
+export async function logout(): Promise<void> {
+  await apiClient.post("/api/v1/auth/logout");
+}
+
 export async function getOrganizations(): Promise<Organization[]> {
   const { data } = await apiClient.get<Organization[]>("/api/v1/organizations");
   return data;

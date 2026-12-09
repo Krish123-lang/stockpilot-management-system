@@ -13,12 +13,19 @@ import type { DashboardFilters } from "../types/dashboard";
 import { adminService } from "../services/admin";
 import {
   getOrganizations,
+  getProfile,
   login,
+  logout,
   refreshAccessToken,
   type LoginPayload,
 } from "../services/auth";
 import { setSessionReady } from "../lib/session";
-import { apiClient, setActiveOrganization } from "../lib/apiClient";
+import {
+  apiClient,
+  hasAccessToken,
+  setAccessToken,
+  setActiveOrganization,
+} from "../lib/apiClient";
 
 export function useProducts(search: string) {
   return useQuery({
@@ -74,6 +81,26 @@ export function useSessionRestore() {
       }
     },
     onSettled: () => setSessionReady(true),
+  });
+}
+
+export function useProfile() {
+  return useQuery({
+    queryKey: ["profile"],
+    queryFn: getProfile,
+    enabled: hasAccessToken(),
+  });
+}
+
+export function useLogout() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: logout,
+    onSettled: () => {
+      setAccessToken(null);
+      setActiveOrganization(null);
+      queryClient.clear();
+    },
   });
 }
 
@@ -326,10 +353,6 @@ export function useUpdateOrganization() {
       adminService.updateOrganization(id, { name }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["organizations"] }),
   });
-}
-
-export function useMovements() {
-  return useQuery({ queryKey: ["inventory-movements"], queryFn: adminService.movements });
 }
 
 export function useReportList() {
