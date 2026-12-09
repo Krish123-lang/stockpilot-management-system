@@ -31,6 +31,7 @@ class LoginSerializer(serializers.Serializer):
         from django.contrib.auth import authenticate
 
         user = authenticate(
+            request=self.context.get("request"),
             email=User.objects.normalize_email(attrs["email"]).lower(),
             password=attrs["password"],
         )

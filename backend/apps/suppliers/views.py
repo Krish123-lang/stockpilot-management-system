@@ -38,7 +38,10 @@ class SupplierListCreateView(ScopedPermissionMixin, generics.ListCreateAPIView):
 
     def perform_create(self, serializer):
         supplier = create_supplier(
-            self.request.organization, **serializer.validated_data
+            self.request.organization,
+            user=self.request.user,
+            request=self.request,
+            **serializer.validated_data,
         )
         serializer.instance = supplier
 
@@ -62,5 +65,5 @@ def archive_supplier_view(request, pk):
     supplier = suppliers_for_organization(request.organization).filter(pk=pk).first()
     if supplier is None:
         return Response(status=status.HTTP_404_NOT_FOUND)
-    archive_supplier(supplier)
+    archive_supplier(supplier, user=request.user, request=request)
     return Response({"status": "inactive"})

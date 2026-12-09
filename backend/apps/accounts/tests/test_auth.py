@@ -38,6 +38,21 @@ class AuthenticationFlowTests(TestCase):
         self.assertEqual(response.status_code, 200, response.data)
         self.assertIn("access", response.data)
 
+    def test_failed_logins_are_rate_limited(self):
+        self.client.post("/api/v1/auth/register", self.credentials, format="json")
+        for _ in range(5):
+            response = self.client.post(
+                "/api/v1/auth/login",
+                {"email": self.credentials["email"], "password": "wrong-password"},
+                format="json",
+            )
+            self.assertEqual(response.status_code, 400)
+        locked = self.client.post(
+            "/api/v1/auth/login", self.credentials, format="json"
+        )
+        self.assertIn(locked.status_code, (400, 403))
+        self.assertNotIn("access", locked.data)
+
     def test_profile_requires_authentication(self):
         response = self.client.get("/api/v1/auth/profile")
         self.assertEqual(response.status_code, 401)

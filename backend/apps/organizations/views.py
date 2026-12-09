@@ -34,7 +34,7 @@ class OrganizationListCreateView(APIView):
         serializer = OrganizationSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         organization = create_organization(
-            request.user, serializer.validated_data["name"]
+            request.user, serializer.validated_data["name"], request=request
         )
         return Response(
             OrganizationSerializer(organization).data, status=status.HTTP_201_CREATED
@@ -84,6 +84,7 @@ class InvitationListCreateView(APIView):
             email=serializer.validated_data["email"],
             role=serializer.validated_data["role"],
             invited_by=request.user,
+            request=request,
         )
         return Response(
             InvitationSerializer(invitation).data, status=status.HTTP_201_CREATED
@@ -95,7 +96,7 @@ class InvitationAcceptView(APIView):
     permission_classes = [IsAuthenticated]
 
     def post(self, request, token):
-        organization = accept_invitation(token, request.user)
+        organization = accept_invitation(token, request.user, request=request)
         return Response({"organization_id": str(organization.id)})
 
 

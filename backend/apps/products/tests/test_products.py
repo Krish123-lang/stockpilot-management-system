@@ -5,6 +5,7 @@ from apps.accounts.models import User
 from apps.organizations.models import Membership, Organization, Role
 
 from ..models import Brand, Category, Product, ProductVariant
+from ..selectors import products_for_organization
 
 
 class ProductApiTests(TestCase):
@@ -111,6 +112,20 @@ class ProductApiTests(TestCase):
         self.assertEqual(response.status_code, 200)
         product.refresh_from_db()
         self.assertEqual(product.status, Product.STATUS_ARCHIVED)
+
+    def test_product_selector_avoids_n_plus_one(self):
+        category = self._category(self.org_a)
+        for index in range(5):
+            product = Product.objects.create(
+                organization=self.org_a, name=f"Product {index}", category=category
+            )
+            ProductVariant.objects.create(
+                organization=self.org_a, product=product, name="Default", sku=f"SKU-{index}"
+            )
+        with self.assertNumQueries(2):
+            products = list(products_for_organization(self.org_a))
+            for product in products:
+                list(product.variants.all())
 
     def test_brand_creation(self):
         response = self.client_a.post(

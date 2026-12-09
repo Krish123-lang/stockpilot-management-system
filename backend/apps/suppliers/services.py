@@ -1,19 +1,32 @@
 from django.core.exceptions import ValidationError
 from django.db import transaction
 
+from apps.audit.services import record as record_audit
+
 from .models import Supplier, SupplierProduct
 
 
-def create_supplier(organization, *, name, code, **extra):
-    return Supplier.objects.create(
+def create_supplier(organization, *, name, code, user=None, request=None, **extra):
+    supplier = Supplier.objects.create(
         organization=organization, name=name, code=code, **extra
     )
+    record_audit(
+        organization, "supplier.create", "Supplier", supplier.id,
+        actor=user, new_values={"name": name, "code": code}, request=request,
+    )
+    return supplier
 
 
-def archive_supplier(supplier):
+def archive_supplier(supplier, user=None, request=None):
     """Suppliers with purchase history are archived, never deleted."""
+    previous = supplier.status
     supplier.status = Supplier.STATUS_INACTIVE
     supplier.save(update_fields=["status", "updated_at"])
+    record_audit(
+        supplier.organization, "supplier.archive", "Supplier", supplier.id,
+        actor=user, previous_values={"status": previous},
+        new_values={"status": supplier.status}, request=request,
+    )
     return supplier
 
 

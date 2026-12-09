@@ -2,11 +2,15 @@ from .models import Brand, Category, Product, ProductVariant
 
 
 def categories_for_organization(organization):
-    return Category.objects.filter(organization=organization).select_related("parent")
+    return (
+        Category.objects.filter(organization=organization)
+        .select_related("parent")
+        .order_by("name")
+    )
 
 
 def brands_for_organization(organization):
-    return Brand.objects.filter(organization=organization)
+    return Brand.objects.filter(organization=organization).order_by("name")
 
 
 def products_for_organization(organization):
