@@ -29,6 +29,9 @@ Never commit `.env` or real credentials.
 ## Deploy sequence
 
 1. Build images: `docker compose build`
+   Python wheels for Linux/Python 3.14 are vendored in `backend/wheels`, so the
+   image installs offline with `pip --no-index --find-links`; regenerate that
+   directory with `pip download --platform manylinux2014_x86_64 --python-version 3.14 --implementation cp --abi cp314 --only-binary=:all: -r backend/requirements.txt -d backend/wheels` when dependencies change.
 2. Apply migrations: `docker compose run --rm web python manage.py migrate`
 3. Start: `docker compose up -d`
 4. Verify:

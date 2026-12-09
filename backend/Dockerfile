@@ -6,7 +6,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 WORKDIR /app
 
 COPY requirements.txt .
-RUN pip install --no-cache-dir --timeout 120 --retries 10 -r requirements.txt
+COPY wheels ./wheels
+RUN pip install --no-cache-dir --no-index --find-links=/app/wheels -r requirements.txt
 
 COPY . .
 
