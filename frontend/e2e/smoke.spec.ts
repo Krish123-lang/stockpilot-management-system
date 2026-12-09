@@ -57,9 +57,9 @@ test("account menu shows profile and signs out", async ({ page }) => {
 
 test("navigate from inventory to movements without a refresh", async ({ page }) => {
   await login(page);
-  await page.getByRole("link", { name: "Inventory", exact: true }).click();
+  await page.locator('a[href="/inventory"]').click();
   await expect(page.getByRole("heading", { name: "Inventory", exact: true })).toBeVisible();
-  await page.getByRole("link", { name: "Movements" }).click();
+  await page.locator('a[href="/inventory/movements"]').click();
   await expect(page.getByRole("heading", { name: "Inventory Movements" })).toBeVisible();
 });
 
