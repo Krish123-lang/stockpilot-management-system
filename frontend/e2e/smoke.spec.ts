@@ -30,21 +30,23 @@ async function login(page: import("@playwright/test").Page) {
 test("create a product with a variant", async ({ page }) => {
   await login(page);
   await page.getByRole("link", { name: "Products" }).click();
-  await page.getByPlaceholder("Product name").fill("E2E Product");
+  const name = `E2E Product ${Date.now()}`;
+  await page.getByPlaceholder("Product name").fill(name);
   await page.getByPlaceholder("Variant").fill("16GB");
   await page.getByPlaceholder("Cost").fill("100");
   await page.locator("form select").first().selectOption({ index: 1 });
   await page.getByRole("button", { name: "Add product" }).click();
-  await expect(page.getByText("E2E Product")).toBeVisible();
+  await expect(page.getByText(name)).toBeVisible();
 });
 
 test("create a supplier", async ({ page }) => {
   await login(page);
   await page.getByRole("link", { name: "Suppliers" }).click();
-  await page.getByPlaceholder("Name").fill("E2E Supplier");
-  await page.getByPlaceholder("Code").fill("E2E");
+  const supplier = `E2E Supplier ${Date.now()}`;
+  await page.getByPlaceholder("Name").fill(supplier);
+  await page.getByPlaceholder("Code").fill(`E2E${Date.now().toString().slice(-6)}`);
   await page.getByRole("button", { name: "Add supplier" }).click();
-  await expect(page.getByText("E2E Supplier")).toBeVisible();
+  await expect(page.getByText(supplier)).toBeVisible();
 });
 
 test("account menu shows profile and signs out", async ({ page }) => {
@@ -66,10 +68,11 @@ test("navigate from inventory to movements without a refresh", async ({ page }) 
 test("create a purchase requisition", async ({ page }) => {
   await login(page);
   await page.getByRole("link", { name: "Requisitions" }).click();
-  await page.getByPlaceholder("Justification").fill("E2E restock");
+  const reason = `E2E restock ${Date.now()}`;
+  await page.getByPlaceholder("Justification").fill(reason);
   await page.getByPlaceholder("Quantity").fill("5");
   await page.locator("form select").first().selectOption({ index: 1 });
   await page.locator("form select").nth(1).selectOption({ index: 1 });
   await page.getByRole("button", { name: "Create requisition" }).click();
-  await expect(page.getByText("E2E restock")).toBeVisible();
+  await expect(page.getByText(reason)).toBeVisible();
 });
