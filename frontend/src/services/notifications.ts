@@ -1,4 +1,5 @@
 import { apiClient } from "../lib/apiClient";
+import type { Paginated } from "../types/catalog";
 import type {
   AppNotification,
   NotificationPreferences,
@@ -6,8 +7,10 @@ import type {
 
 export const notificationService = {
   list: async (): Promise<AppNotification[]> => {
-    const { data } = await apiClient.get<AppNotification[]>("/api/v1/notifications");
-    return data;
+    const { data } = await apiClient.get<Paginated<AppNotification>>(
+      "/api/v1/notifications"
+    );
+    return data.results;
   },
   markRead: (id: string) => apiClient.post(`/api/v1/notifications/${id}/read`),
   preferences: async (): Promise<NotificationPreferences> => {
