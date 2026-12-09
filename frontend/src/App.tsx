@@ -11,6 +11,8 @@ import { InvoicesPage } from "./pages/InvoicesPage";
 import { PaymentsPage } from "./pages/PaymentsPage";
 import { InventoryPage } from "./pages/InventoryPage";
 import { LoginPage } from "./pages/LoginPage";
+import { NotificationsPage } from "./pages/NotificationsPage";
+import { ReportsPage } from "./pages/ReportsPage";
 import { ProductsPage } from "./pages/ProductsPage";
 import { SmartStockPage } from "./pages/SmartStockPage";
 import { PurchaseOrdersPage } from "./pages/PurchaseOrdersPage";
@@ -37,6 +39,8 @@ export default function App() {
               <Route path="goods-receiving" element={<GoodsReceivingPage />} />
               <Route path="invoices" element={<InvoicesPage />} />
               <Route path="payments" element={<PaymentsPage />} />
+              <Route path="notifications" element={<NotificationsPage />} />
+              <Route path="reports" element={<ReportsPage />} />
               <Route path="requisitions" element={<RequisitionsPage />} />
             </Route>
           </Route>

@@ -16,6 +16,8 @@ const navigation = [
   { to: "/goods-receiving", label: "Goods Receiving" },
   { to: "/invoices", label: "Invoices" },
   { to: "/payments", label: "Payments" },
+  { to: "/reports", label: "Reports" },
+  { to: "/notifications", label: "Notifications" },
 ];
 
 export function Layout() {

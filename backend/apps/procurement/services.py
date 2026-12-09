@@ -92,6 +92,19 @@ def decide_requisition(requisition, decision, user, note="", request=None):
         requisition.id, actor=user,
         new_values={"status": requisition.status}, request=request,
     )
+    if requisition.requested_by is not None:
+        from apps.notifications.services import enabled, notify
+
+        if enabled(requisition.organization, requisition.requested_by, "approvals"):
+            notify(
+                requisition.organization,
+                requisition.requested_by,
+                "requisition_decision",
+                f"Requisition {requisition.number} {decision}",
+                resource_type="Requisition",
+                resource_id=requisition.id,
+                dedupe_key=f"requisition-{decision}-{requisition.id}",
+            )
     return requisition
 
 
@@ -206,4 +219,17 @@ def transition_purchase_order(order, action, user=None, request=None):
         order.id, actor=user, previous_values={"status": previous},
         new_values={"status": target}, request=request,
     )
+    if order.created_by is not None:
+        from apps.notifications.services import enabled, notify
+
+        if enabled(order.organization, order.created_by, "purchase_order_status"):
+            notify(
+                order.organization,
+                order.created_by,
+                "purchase_order_status",
+                f"Purchase order {order.number} is now {target}",
+                resource_type="PurchaseOrder",
+                resource_id=order.id,
+                dedupe_key=f"po-status-{order.id}-{target}",
+            )
     return order

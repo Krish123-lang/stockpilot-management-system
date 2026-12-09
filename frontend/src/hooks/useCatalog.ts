@@ -7,6 +7,8 @@ import { procurementService } from "../services/procurement";
 import { receivingService } from "../services/receiving";
 import { financeService } from "../services/finance";
 import { monitoringService } from "../services/monitoring";
+import { notificationService } from "../services/notifications";
+import { reportService } from "../services/reports";
 import {
   getOrganizations,
   login,
@@ -255,5 +257,45 @@ export function useRefreshSuggestions() {
       void queryClient.invalidateQueries({ queryKey: ["reorder-suggestions"] });
       void queryClient.invalidateQueries({ queryKey: ["stock-alerts"] });
     },
+  });
+}
+
+export function useNotifications() {
+  return useQuery({ queryKey: ["notifications"], queryFn: notificationService.list });
+}
+
+export function useMarkNotificationRead() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: notificationService.markRead,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["notifications"] }),
+  });
+}
+
+export function useNotificationPreferences() {
+  return useQuery({
+    queryKey: ["notification-preferences"],
+    queryFn: notificationService.preferences,
+  });
+}
+
+export function useUpdateNotificationPreferences() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: notificationService.updatePreferences,
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: ["notification-preferences"] }),
+  });
+}
+
+export function useReportList() {
+  return useQuery({ queryKey: ["reports"], queryFn: reportService.list });
+}
+
+export function useReport(report: string) {
+  return useQuery({
+    queryKey: ["report", report],
+    queryFn: () => reportService.view(report),
+    enabled: Boolean(report),
   });
 }

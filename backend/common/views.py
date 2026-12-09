@@ -24,6 +24,8 @@ def api_root(request):
             "goods_received_notes": "/api/v1/goods-received-notes",
             "invoices": "/api/v1/supplier-invoices",
             "payments": "/api/v1/payments",
+            "notifications": "/api/v1/notifications",
+            "reports": "/api/v1/reports",
             "inventory": "/api/v1/inventory",
             "inventory_movements": "/api/v1/inventory/movements",
             "stock_alerts": "/api/v1/inventory/alerts",

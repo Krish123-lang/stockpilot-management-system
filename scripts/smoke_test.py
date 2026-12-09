@@ -250,6 +250,17 @@ def main():
     )
     print("reorder suggestions:", status, "count:", body.get("count"))
 
+    status, body = call("GET", "/api/v1/notifications", token=token, org=org)
+    print("notifications:", status, "count:", body.get("count"))
+
+    status, body = call("GET", "/api/v1/reports", token=token, org=org)
+    print("reports:", status, "count:", len(body))
+
+    status, body = call(
+        "GET", "/api/v1/reports/view?report=stock_valuation", token=token, org=org
+    )
+    print("valuation report:", status, "count:", body.get("count"))
+
     status, body = call("GET", "/api/v1/products", token=token, org=org)
     print("product list:", status, "count:", body.get("count"))
 

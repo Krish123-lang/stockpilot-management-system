@@ -140,6 +140,20 @@ def create_grn(organization, user, *, purchase_order, warehouse, location, items
         actor=user, previous_values={"order_status": previous_status},
         new_values={"order_status": purchase_order.status}, request=request,
     )
+    if purchase_order.created_by is not None:
+        from apps.notifications.services import enabled, notify
+
+        if enabled(organization, purchase_order.created_by, "purchase_order_status"):
+            notify(
+                organization,
+                purchase_order.created_by,
+                "goods_received",
+                f"Goods received for {purchase_order.number}",
+                f"GRN {grn.number} · order now {purchase_order.status}",
+                resource_type="GoodsReceivedNote",
+                resource_id=grn.id,
+                dedupe_key=f"grn-{grn.id}",
+            )
     response = {"grn_id": str(grn.id), "order_status": purchase_order.status}
     if idempotency_key:
         IdempotencyKey.objects.create(
