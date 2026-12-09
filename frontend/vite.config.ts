@@ -11,6 +11,18 @@ export default defineConfig({
       "/static": "http://127.0.0.1:8000",
     },
   },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          charts: ["recharts"],
+          react: ["react", "react-dom", "react-router-dom"],
+          query: ["@tanstack/react-query"],
+          forms: ["react-hook-form", "@hookform/resolvers", "zod"],
+        },
+      },
+    },
+  },
   test: {
     environment: "jsdom",
     globals: true,

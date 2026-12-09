@@ -1,4 +1,5 @@
 import { apiClient } from "../lib/apiClient";
+import type { DashboardData, DashboardFilters } from "../types/dashboard";
 
 export interface ReportResult {
   report: string;
@@ -14,6 +15,12 @@ export const reportService = {
   view: async (report: string): Promise<ReportResult> => {
     const { data } = await apiClient.get<ReportResult>("/api/v1/reports/view", {
       params: { report },
+    });
+    return data;
+  },
+  dashboard: async (filters: DashboardFilters): Promise<DashboardData> => {
+    const { data } = await apiClient.get<DashboardData>("/api/v1/reports/dashboard", {
+      params: filters,
     });
     return data;
   },

@@ -9,6 +9,7 @@ import { financeService } from "../services/finance";
 import { monitoringService } from "../services/monitoring";
 import { notificationService } from "../services/notifications";
 import { reportService } from "../services/reports";
+import type { DashboardFilters } from "../types/dashboard";
 import {
   getOrganizations,
   login,
@@ -290,6 +291,13 @@ export function useUpdateNotificationPreferences() {
 
 export function useReportList() {
   return useQuery({ queryKey: ["reports"], queryFn: reportService.list });
+}
+
+export function useDashboard(filters: DashboardFilters) {
+  return useQuery({
+    queryKey: ["dashboard", filters],
+    queryFn: () => reportService.dashboard(filters),
+  });
 }
 
 export function useReport(report: string) {

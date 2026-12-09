@@ -85,6 +85,15 @@ class ReportTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn("text/csv", response["Content-Type"])
 
+    def test_dashboard(self):
+        response = self.client.get(
+            "/api/v1/reports/dashboard", headers=self.headers
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["total_products"], 1)
+        self.assertEqual(response.data["inventory_value"], "500.00")
+        self.assertIn("monthly_purchasing", response.data)
+
     def test_unknown_report(self):
         response = self.client.get(
             "/api/v1/reports/view?report=unknown", headers=self.headers

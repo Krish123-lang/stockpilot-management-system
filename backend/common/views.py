@@ -26,6 +26,7 @@ def api_root(request):
             "payments": "/api/v1/payments",
             "notifications": "/api/v1/notifications",
             "reports": "/api/v1/reports",
+            "dashboard": "/api/v1/reports/dashboard",
             "inventory": "/api/v1/inventory",
             "inventory_movements": "/api/v1/inventory/movements",
             "stock_alerts": "/api/v1/inventory/alerts",

@@ -261,6 +261,9 @@ def main():
     )
     print("valuation report:", status, "count:", body.get("count"))
 
+    status, body = call("GET", "/api/v1/reports/dashboard", token=token, org=org)
+    print("dashboard:", status, "products:", body.get("total_products"))
+
     status, body = call("GET", "/api/v1/products", token=token, org=org)
     print("product list:", status, "count:", body.get("count"))
 

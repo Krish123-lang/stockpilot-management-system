@@ -6,6 +6,7 @@ from rest_framework.views import APIView
 from common.permissions import HasOrgPermission
 
 from . import selectors, services
+from .selectors import dashboard
 
 REPORTS = {
     "stock_valuation": selectors.stock_valuation,
@@ -41,6 +42,25 @@ def _rows(report, request):
     return REPORTS[report](request.organization)
 
 
+class DashboardView(APIView):
+    permission_classes = [HasOrgPermission]
+    required_permission = "reports.view"
+
+    @extend_schema(request=None, responses={200: None})
+    def get(self, request):
+        params = request.query_params
+        return Response(
+            dashboard(
+                request.organization,
+                date_from=params.get("date_from"),
+                date_to=params.get("date_to"),
+                warehouse=params.get("warehouse"),
+                category=params.get("category"),
+            )
+        )
+
+
+@extend_schema(request=None, responses={200: None})
 class ReportListView(APIView):
     permission_classes = [HasOrgPermission]
     required_permission = "reports.view"
