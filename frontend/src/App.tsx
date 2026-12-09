@@ -7,6 +7,7 @@ import { SessionBootstrap } from "./components/SessionBootstrap";
 import { queryClient } from "./lib/queryClient";
 import { ApprovalInboxPage } from "./pages/ApprovalInboxPage";
 import { AuditLogsPage } from "./pages/AuditLogsPage";
+import { CategoriesPage } from "./pages/CategoriesPage";
 import { DashboardPage } from "./pages/DashboardPage";
 import { InventoryMovementsPage } from "./pages/InventoryMovementsPage";
 import { GoodsReceivingPage } from "./pages/GoodsReceivingPage";
@@ -37,6 +38,7 @@ export default function App() {
             <Route element={<Layout />}>
               <Route index element={<DashboardPage />} />
               <Route path="products" element={<ProductsPage />} />
+              <Route path="categories" element={<CategoriesPage />} />
               <Route path="warehouses" element={<WarehousesPage />} />
               <Route path="inventory" element={<InventoryPage />} />
               <Route path="stock-monitoring" element={<SmartStockPage />} />

@@ -42,6 +42,14 @@ export function useWarehouses() {
   return useQuery({ queryKey: ["warehouses"], queryFn: catalogService.warehouses });
 }
 
+export function useCreateCategory() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: catalogService.createCategory,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["categories"] }),
+  });
+}
+
 export function useCreateProduct() {
   const queryClient = useQueryClient();
   return useMutation({

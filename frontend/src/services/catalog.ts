@@ -37,6 +37,10 @@ export const catalogService = {
     const { data } = await apiClient.get<Paginated<Warehouse>>("/api/v1/warehouses");
     return data;
   },
+  createCategory: async (payload: { name: string; code: string }): Promise<Category> => {
+    const { data } = await apiClient.post<Category>("/api/v1/categories", payload);
+    return data;
+  },
   createProduct: async (payload: ProductPayload): Promise<Product> => {
     const { data } = await apiClient.post<Product>("/api/v1/products", payload);
     return data;

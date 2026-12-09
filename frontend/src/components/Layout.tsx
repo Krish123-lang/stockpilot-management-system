@@ -24,6 +24,7 @@ const groups: Array<{ title: string; items: NavItem[] }> = [
     title: "Operations",
     items: [
       { to: "/products", label: "Products", mark: "P" },
+      { to: "/categories", label: "Categories", mark: "C" },
       { to: "/warehouses", label: "Warehouses", mark: "W" },
       { to: "/inventory", label: "Inventory", mark: "I" },
       { to: "/stock-monitoring", label: "Stock Monitoring", mark: "S" },
