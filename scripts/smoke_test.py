@@ -237,6 +237,19 @@ def main():
         )
         print("payment:", status)
 
+    status, body = call(
+        "POST", "/api/v1/inventory/reorder-suggestions/refresh", token=token, org=org
+    )
+    print("reorder refresh:", status)
+
+    status, body = call("GET", "/api/v1/inventory/alerts", token=token, org=org)
+    print("stock alerts:", status, "count:", len(body))
+
+    status, body = call(
+        "GET", "/api/v1/inventory/reorder-suggestions", token=token, org=org
+    )
+    print("reorder suggestions:", status, "count:", body.get("count"))
+
     status, body = call("GET", "/api/v1/products", token=token, org=org)
     print("product list:", status, "count:", body.get("count"))
 

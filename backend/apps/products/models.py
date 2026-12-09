@@ -112,6 +112,12 @@ class ProductVariant(UUIDModel, TimeStampedModel):
     reorder_level = models.DecimalField(
         max_digits=18, decimal_places=4, default=0, validators=[MinValueValidator(0)]
     )
+    safety_stock = models.DecimalField(
+        max_digits=18, decimal_places=4, default=0, validators=[MinValueValidator(0)]
+    )
+    minimum_order_quantity = models.DecimalField(
+        max_digits=18, decimal_places=4, default=0, validators=[MinValueValidator(0)]
+    )
     lead_time_days = models.PositiveIntegerField(default=0)
     is_active = models.BooleanField(default=True)
 

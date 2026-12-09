@@ -26,6 +26,8 @@ def api_root(request):
             "payments": "/api/v1/payments",
             "inventory": "/api/v1/inventory",
             "inventory_movements": "/api/v1/inventory/movements",
+            "stock_alerts": "/api/v1/inventory/alerts",
+            "reorder_suggestions": "/api/v1/inventory/reorder-suggestions",
             "schema": "/api/v1/schema/",
             "swagger_ui": "/api/v1/schema/swagger-ui/",
         }

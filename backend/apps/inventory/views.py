@@ -9,6 +9,7 @@ from apps.products.selectors import variants_for_organization
 from apps.warehouses.selectors import locations_for_organization, warehouses_for_organization
 from common.permissions import HasOrgPermission
 
+from .forecasting import refresh_suggestions, stock_alerts
 from .selectors import (
     adjustments_for_organization,
     balances_for_organization,
@@ -18,6 +19,7 @@ from .selectors import (
 from .serializers import (
     AdjustmentActionSerializer,
     InventoryBalanceSerializer,
+    ReorderSuggestionSerializer,
     StockAdjustmentSerializer,
     StockMovementActionSerializer,
     StockMovementSerializer,
@@ -94,6 +96,44 @@ class TransferListView(ReadView):
 
             return StockTransfer.objects.none()
         return transfers_for_organization(self.request.organization)
+
+
+class StockAlertView(APIView):
+    permission_classes = [HasOrgPermission]
+    required_permission = "inventory.view"
+
+    @extend_schema(request=None, responses={200: None})
+    def get(self, request):
+        return Response(stock_alerts(request.organization))
+
+
+class ReorderSuggestionListView(generics.ListAPIView):
+    serializer_class = ReorderSuggestionSerializer
+    permission_classes = [HasOrgPermission]
+    required_permission = "inventory.view"
+
+    def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):
+            from .models import ReorderSuggestion
+
+            return ReorderSuggestion.objects.none()
+        from .models import ReorderSuggestion
+
+        return (
+            ReorderSuggestion.objects.filter(organization=self.request.organization)
+            .select_related("variant", "warehouse")
+            .order_by("suggested_order_quantity")
+        )
+
+
+@extend_schema(request=None, responses={200: None})
+class RefreshReorderSuggestionsView(APIView):
+    permission_classes = [HasOrgPermission]
+    required_permission = "inventory.adjust"
+
+    def post(self, request):
+        suggestions = refresh_suggestions(request.organization)
+        return Response({"count": len(suggestions)})
 
 
 class BaseActionView(APIView):

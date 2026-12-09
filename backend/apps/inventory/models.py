@@ -61,6 +61,38 @@ class InventoryBalance(UUIDModel, TimeStampedModel):
         return f"{self.variant.sku} @ {self.warehouse.code}/{self.location.code}"
 
 
+class ReorderSuggestion(UUIDModel, TimeStampedModel):
+    organization = models.ForeignKey(
+        "organizations.Organization", on_delete=models.CASCADE, related_name="reorder_suggestions"
+    )
+    variant = models.ForeignKey(
+        "products.ProductVariant", on_delete=models.PROTECT, related_name="reorder_suggestions"
+    )
+    warehouse = models.ForeignKey(
+        "warehouses.Warehouse", on_delete=models.PROTECT, related_name="reorder_suggestions"
+    )
+    location = models.ForeignKey(
+        "warehouses.StorageLocation", on_delete=models.PROTECT, related_name="reorder_suggestions"
+    )
+    available = models.DecimalField(max_digits=18, decimal_places=4, default=0)
+    average_daily_demand = models.DecimalField(max_digits=18, decimal_places=4, default=0)
+    daily_demand_window_days = models.PositiveIntegerField(default=30)
+    lead_time_days = models.PositiveIntegerField(default=0)
+    safety_stock = models.DecimalField(max_digits=18, decimal_places=4, default=0)
+    reorder_point = models.DecimalField(max_digits=18, decimal_places=4, default=0)
+    incoming_quantity = models.DecimalField(max_digits=18, decimal_places=4, default=0)
+    suggested_order_quantity = models.DecimalField(max_digits=18, decimal_places=4, default=0)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["organization", "variant", "warehouse", "location"],
+                name="uniq_reorder_suggestion_location",
+            )
+        ]
+        indexes = [models.Index(fields=["organization", "created_at"])]
+
+
 class StockMovement(UUIDModel, TimeStampedModel):
     TYPE_RECEIPT = "receipt"
     TYPE_ISSUE = "issue"

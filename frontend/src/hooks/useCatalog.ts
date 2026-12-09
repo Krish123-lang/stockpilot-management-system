@@ -6,6 +6,7 @@ import { supplierService } from "../services/suppliers";
 import { procurementService } from "../services/procurement";
 import { receivingService } from "../services/receiving";
 import { financeService } from "../services/finance";
+import { monitoringService } from "../services/monitoring";
 import {
   getOrganizations,
   login,
@@ -231,6 +232,28 @@ export function useRecordPayment() {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["payments"] });
       void queryClient.invalidateQueries({ queryKey: ["invoices"] });
+    },
+  });
+}
+
+export function useStockAlerts() {
+  return useQuery({ queryKey: ["stock-alerts"], queryFn: monitoringService.alerts });
+}
+
+export function useReorderSuggestions() {
+  return useQuery({
+    queryKey: ["reorder-suggestions"],
+    queryFn: monitoringService.suggestions,
+  });
+}
+
+export function useRefreshSuggestions() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: monitoringService.refresh,
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["reorder-suggestions"] });
+      void queryClient.invalidateQueries({ queryKey: ["stock-alerts"] });
     },
   });
 }

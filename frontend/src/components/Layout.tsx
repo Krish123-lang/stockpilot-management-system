@@ -9,6 +9,7 @@ const navigation = [
   { to: "/products", label: "Products" },
   { to: "/warehouses", label: "Warehouses" },
   { to: "/inventory", label: "Inventory" },
+  { to: "/stock-monitoring", label: "Stock Monitoring" },
   { to: "/suppliers", label: "Suppliers" },
   { to: "/requisitions", label: "Requisitions" },
   { to: "/purchase-orders", label: "Purchase Orders" },

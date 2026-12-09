@@ -1,6 +1,12 @@
 from rest_framework import serializers
 
-from .models import InventoryBalance, StockAdjustment, StockMovement, StockTransfer
+from .models import (
+    InventoryBalance,
+    ReorderSuggestion,
+    StockAdjustment,
+    StockMovement,
+    StockTransfer,
+)
 
 
 class InventoryBalanceSerializer(serializers.ModelSerializer):
@@ -42,6 +48,21 @@ class StockTransferSerializer(serializers.ModelSerializer):
         fields = [
             "id", "variant", "from_warehouse", "from_location", "to_warehouse",
             "to_location", "quantity", "status", "created_at",
+        ]
+        read_only_fields = fields
+
+
+class ReorderSuggestionSerializer(serializers.ModelSerializer):
+    sku = serializers.CharField(source="variant.sku", read_only=True)
+    warehouse_name = serializers.CharField(source="warehouse.name", read_only=True)
+
+    class Meta:
+        model = ReorderSuggestion
+        fields = [
+            "id", "sku", "warehouse_name", "available", "average_daily_demand",
+            "daily_demand_window_days", "lead_time_days", "safety_stock",
+            "reorder_point", "incoming_quantity", "suggested_order_quantity",
+            "updated_at",
         ]
         read_only_fields = fields
 
