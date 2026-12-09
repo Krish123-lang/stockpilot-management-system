@@ -4,6 +4,7 @@ import {
   useRequisitionAction,
   useRequisitions,
 } from "../hooks/useCatalog";
+import { apiError } from "../lib/errors";
 
 export function ApprovalInboxPage() {
   const requisitions = useRequisitions();
@@ -73,6 +74,12 @@ export function ApprovalInboxPage() {
         ))}
         {pendingOrders.length === 0 && <p className="text-stone-500">No pending purchase orders.</p>}
       </div>
+
+      {(requisitionAction.isError || orderAction.isError) && (
+        <p className="text-sm text-rose-700">
+          {apiError(requisitionAction.error ?? orderAction.error)}
+        </p>
+      )}
     </section>
   );
 }

@@ -9,6 +9,7 @@ import {
   useVariants,
   useWarehouses,
 } from "../hooks/useCatalog";
+import { apiError } from "../lib/errors";
 
 const schema = z.object({
   warehouse: z.string().min(1),
@@ -112,7 +113,7 @@ export function RequisitionsPage() {
           </article>
         ))}
       </div>
-      {action.isError && <p className="text-sm text-rose-700">Action failed. Check your permissions and status.</p>}
+      {action.isError && <p className="text-sm text-rose-700">{apiError(action.error)}</p>}
     </section>
   );
 }

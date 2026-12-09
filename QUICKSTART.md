@@ -15,11 +15,13 @@ If it does not open, go to **http://localhost:5173** yourself.
 ## Log in
 
 ```
-Email:    demo@example.com
-Password: Str0ngPass!123
+Owner:   demo@example.com / Str0ngPass!123
+Manager: manager@example.com / Str0ngPass!123
 ```
 
 You will see a dashboard with real example data already loaded.
+
+**Important:** for security, a user cannot approve their own request. Demo requests were created by the manager, so log in as `demo@example.com` to approve them in **Approvals**. If you create a request yourself, log out and log in as the other user to approve it.
 
 ## A normal day in StockPilot (step by step)
 
