@@ -34,6 +34,7 @@ class MarkNotificationReadView(APIView):
 
 class NotificationPreferenceView(APIView):
     permission_classes = [IsAuthenticated]
+    serializer_class = NotificationPreferenceSerializer
 
     @extend_schema(responses={200: NotificationPreferenceSerializer})
     def get(self, request):
