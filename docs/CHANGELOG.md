@@ -17,6 +17,12 @@
 - Docker Compose, GitHub Actions CI and audit log API.
 - Playwright end-to-end smoke test, report exports and admin pages.
 
+### Deployment and portfolio
+- CI end-to-end job with Docker Compose and Playwright.
+- One-command backup/restore scripts for PostgreSQL.
+- Six portfolio screenshots and a 5-minute walkthrough in `docs/PORTFOLIO.md`.
+- Plain-language `QUICKSTART.md` and one-command `scripts/start.ps1`.
+
 ### Security
 - django-axes login rate limiting.
 - Cross-tenant isolation regression suite.

@@ -125,10 +125,24 @@ A superuser must create an organization before tenant-scoped API calls work.
 Access tokens are held in memory; the HttpOnly refresh cookie silently restores
 the session on page reload.
 
-## Screenshots and deployment
+## Screenshots
 
-Screenshots and a live deployment URL will be added here only after a real
-deployment is verified. See `docs/DEPLOYMENT.md`.
+| Dashboard | Products |
+|---|---|
+| ![Dashboard](docs/screenshots/dashboard.png) | ![Products](docs/screenshots/products.png) |
+
+| Inventory | Stock Monitoring |
+|---|---|
+| ![Inventory](docs/screenshots/inventory.png) | ![Stock Monitoring](docs/screenshots/stock-monitoring.png) |
+
+| Goods Receiving | Reports |
+|---|---|
+| ![Goods Receiving](docs/screenshots/goods-receiving.png) | ![Reports](docs/screenshots/reports.png) |
+
+## Deployment
+
+Docker Compose setup and deployment notes are in `docs/DEPLOYMENT.md`.
+A live deployment URL will be added here only after a real deployment is verified.
 
 ## Documentation
 

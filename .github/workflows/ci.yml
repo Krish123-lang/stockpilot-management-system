@@ -36,3 +36,29 @@ jobs:
       - run: npm test
       - run: npm audit --omit=dev --audit-level=high
       - run: npm run build
+
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: npm install
+        working-directory: frontend
+      - run: npx playwright install --with-deps chromium
+        working-directory: frontend
+      - run: docker compose up -d --build
+      - name: Wait for backend
+        run: |
+          for i in $(seq 1 90); do
+            if curl -sf http://127.0.0.1:8000/health/ready > /dev/null; then exit 0; fi
+            sleep 2
+          done
+          exit 1
+      - run: docker compose exec -T web python manage.py migrate --noinput
+      - run: docker compose exec -T web python manage.py seed_demo
+      - run: npm run e2e
+        working-directory: frontend
+      - if: always()
+        run: docker compose down
